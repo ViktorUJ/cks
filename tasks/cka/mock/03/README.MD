@@ -1,0 +1,209 @@
+# CKA Mock Exam 03
+
+> **Note:** All scenarios in this set are original authorial lab exercises aligned with the CKA curriculum, using synthetic identifiers and [`viktoruj/ping_pong`](https://github.com/ViktorUJ/cks/tree/master/docker/ping_pong) (`viktoruj/ping_pong:latest` or `viktoruj/ping_pong:alpine`) for workload tasks.
+
+## Cluster topology (4 clusters, 5 VMs total)
+
+- **`cluster1` (`1 CP`, 1 VM):** main single-node control-plane cluster for API, workload, storage, and RBAC tasks (`#1`, `#2`, `#5`, `#6`, `#7`, `#8`, `#9`, `#10`, `#11`, `#12`, `#16`).
+- **`cluster2` (`1 CP + 1 Worker`, 2 VM):** two-node cluster for CNI / Pod CIDR alignment (`#4`) and cross-namespace `NetworkPolicy` selection (`#13`).
+- **`cluster3` (`1 CP`, 1 VM):** resource-constrained single-node cluster for Pod and `initContainer` resource balancing (`#14`), control-plane static Pod repair (`#15`), and `TLSv1.2` + `immutable` ConfigMap verification (`#17`).
+- **`cluster4` (`1 CP`, 1 VM):** single-node host for local `.deb` installation via `dpkg`, `cri-docker` service setup, and `sysctl` kernel tuning (`#3`).
+
+## Deployment
+
+Prepare AWS access, Terraform state storage, and the required tools using the [Docker quick start](../../../../docs/run_from_docker.MD). Run all `make` commands below from the **repository root on the controlling machine**.
+
+```bash
+TASK=03 make run_cka_mock
+```
+
+To display the Terraform connection details again:
+
+```bash
+TASK=03 make output_cka_mock
+```
+
+## Connect and start working
+
+Use the `worker_pc_ssh` value from the **worker** module, the workstation prepared for this mock exam. A password-enabled environment prints a value in this form:
+
+```text
+worker_pc_ssh = "ssh ubuntu@<IP> password=<PASSWORD>"
+```
+
+Use only the address in the SSH command:
+
+```bash
+ssh ubuntu@<IP>
+```
+
+Enter the printed password when prompted; `password=...` is output metadata, not part of the SSH command. If password authentication is disabled, use the SSH key configured for the environment, for example `ssh ubuntu@<IP> -i <key_path>`.
+
+After connecting, wait for initialization to finish and reload the shell settings:
+
+```bash
+sudo cloud-init status --wait
+source ~/.bashrc
+```
+
+Work from the workstation. Select the Kubernetes context named in each task; use `ssh <node_name>` from the workstation when a task requires access to a cluster node. Check the remaining time with:
+
+```bash
+time_left
+```
+
+Follow the questions below. If initialization reports an error, inspect `/var/log/cloud-init-output.log` before starting the tasks.
+
+## Check the result
+
+Run on the workstation:
+
+```bash
+check_result
+```
+
+## Delete the environment
+
+AWS resources are billed to your account. After practice, return to the **controlling machine and repository root**, then run:
+
+```bash
+TASK=03 make delete_cka_mock
+```
+
+<details>
+<summary>Independent environments for multiple users or attempts</summary>
+
+Use the same identifiers for launch, output, and deletion:
+
+```bash
+USER_ID='user1' ENV_ID='01' TASK=03 make run_cka_mock
+USER_ID='user1' ENV_ID='01' TASK=03 make output_cka_mock
+USER_ID='user1' ENV_ID='01' TASK=03 make delete_cka_mock
+```
+
+[More about independent environments and CMDB](../../../../docs/environments.md).
+
+</details>
+
+---
+
+## Allowed resources
+
+**Kubernetes Documentation:**
+
+https://kubernetes.io/docs/ and their subdomains
+
+https://kubernetes.io/blog/ and their subdomains
+
+This includes all available language translations of these pages (e.g. https://kubernetes.io/zh/docs/)
+
+**Tools:** `kubectl`, `helm`, `kustomize`, `crictl`, `etcdctl`, and standard Linux CLI utilities are permitted.
+
+- run ``time_left`` on work pc to **check time**
+- run ``check_result`` on work pc to **check result**
+
+# Questions
+
+---
+
+|        **1**        | **Expose Deployment port and create NodePort Service**                                                                                                                                                                                                                                                                                                              |
+| :-----------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+|       Cluster       | cluster1 (`kubectl config use-context cluster1-admin@cluster1`)                                                                                                                                                                                                                                                                                                     |
+| Acceptance criteria | - ns `edge-gw`, Deployment `ping-gateway` (`viktoruj/ping_pong:alpine`, `SRV_PORT=80`)<br/>- container exposes TCP port `80` with name `http`<br/>- create Service `ping-gateway-svc` of type `NodePort` in `edge-gw`<br/>- Service exposes port `80/tcp` and targets named port `http`<br/>- backing Pods are reachable via `NodePort` on the nodes where they run |
+---
+
+|        **2**        | **Add a sidecar container with shared log volume**                                                                                                                                                                                                                                                                                                                                                     |
+| :-----------------: | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|       Cluster       | cluster1 (`kubectl config use-context cluster1-admin@cluster1`)                                                                                                                                                                                                                                                                                                                                        |
+| Acceptance criteria | - ns `log-stream`, Deployment `pong-processor` (`viktoruj/ping_pong:alpine`, writes to `/var/log/pong-processor.log`)<br/>- add container `sidecar` with image `viktoruj/ping_pong:alpine`<br/>- `sidecar` runs `/bin/sh -c "tail -n+1 -f /var/log/pong-processor.log"`<br/>- shared volume is mounted at `/var/log` in both containers<br/>- other settings of the primary container are not modified |
+---
+
+|        **3**        | **Install cri-dockerd and tune kernel parameters**                                                                                                                                                                                                                                                                                                                                                    |
+| :-----------------: | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|         Host        | `ssh cluster4`                                                                                                                                                                                                                                                                                                                                                                                        |
+| Acceptance criteria | - package `~/cri-dockerd_0.3.16.3-0.ubuntu-noble_amd64.deb` is installed via `dpkg`<br/>- `cri-docker` service and socket units are enabled and started<br/>- `net.bridge.bridge-nf-call-iptables = 1`, `net.ipv6.conf.all.forwarding = 1`, `net.ipv4.ip_forward = 1` persist across reboots<br/>- modules `overlay` and `br_netfilter` are loaded if needed<br/>- the values are applied immediately |
+---
+
+|        **4**        | **Install a CNI plugin with NetworkPolicy support**                                                                                                                                                                                                                                                                                   |
+| :-----------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+|       Cluster       | cluster2 (`kubectl config use-context cluster2-admin@cluster2`)                                                                                                                                                                                                                                                                       |
+| Acceptance criteria | - no CNI is installed yet: nodes are `NotReady`, `coredns` Pods are `Pending`<br/>- inspect the cluster's configured Pod CIDR<br/>- choose a CNI from `~/cni-options/` that enforces `NetworkPolicy` (Calico)<br/>- IPPool CIDR is aligned with the cluster's Pod CIDR<br/>- all nodes are `Ready`<br/>- `coredns` Pods are `Running` |
+---
+
+|        **5**        | **Inspect cert-manager CRDs and documentation**                                                                                                                                                                                                                                                                                       |
+| :-----------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+|       Cluster       | cluster1 (`kubectl config use-context cluster1-admin@cluster1`)                                                                                                                                                                                                                                                                       |
+| Acceptance criteria | - `cert-manager` is installed (ns `cert-ops`)<br/>- list of all `cert-manager` CustomResourceDefinitions is saved to `~/cm-resources.yaml`<br/>- use `kubectl` default output format (do **not** specify an output format flag)<br/>- documentation of field `subject` inside `spec` of `Certificate` is saved to `~/cm-subject.yaml` |
+---
+
+|        **6**        | **Migrate from Ingress to Gateway API**                                                                                                                                                                                                                                                                                                                                                                         |
+| :-----------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|       Cluster       | cluster1 (`kubectl config use-context cluster1-admin@cluster1`)                                                                                                                                                                                                                                                                                                                                                 |
+| Acceptance criteria | - ns `gw-migrate`, web workload `viktoruj/ping_pong:latest`, existing `Ingress` `pong-ing`<br/>- `GatewayClass` `nginx` is installed<br/>- create `Gateway` `pong-gateway` for hostname `gw.pong.k8s.local`, preserving TLS/listener settings from `pong-ing`<br/>- create `HTTPRoute` `pong-route` with routing rules matching `pong-ing`<br/>- HTTPS access is verified<br/>- `Ingress` `pong-ing` is deleted |
+---
+
+|        **7**        | **Create HorizontalPodAutoscaler**                                                                                                                                                                                                                                                                                    |
+| :-----------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|       Cluster       | cluster1 (`kubectl config use-context cluster1-admin@cluster1`)                                                                                                                                                                                                                                                       |
+| Acceptance criteria | - ns `autoscale`, Deployment `pong-api` (`viktoruj/ping_pong:latest`)<br/>- create `autoscaling/v2` `HorizontalPodAutoscaler` `pong-api` targeting Deployment `pong-api`<br/>- CPU target `averageUtilization: 50`<br/>- `minReplicas: 1`, `maxReplicas: 4`<br/>- `behavior.scaleDown.stabilizationWindowSeconds: 30` |
+---
+
+|        **8**        | **Create PriorityClass and assign it to a Deployment**                                                                                                                                                                                                                                                                                                                                                |
+| :-----------------: | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|       Cluster       | cluster1 (`kubectl config use-context cluster1-admin@cluster1`)                                                                                                                                                                                                                                                                                                                                       |
+| Acceptance criteria | - find the highest value among existing **user-defined** `PriorityClass` objects (ignore built-in `system-*` classes)<br/>- create `PriorityClass` `high-user-prio` with value `max - 1`<br/>- ns `prio-work`, Deployment `pong-logger` (`viktoruj/ping_pong:alpine`) uses `priorityClassName: high-user-prio`<br/>- rollout is complete (eviction of lower-priority Pods in `prio-work` is expected) |
+---
+
+|        **9**        | **Render a Helm chart with helm template**                                                                                                                                                                                                                                         |
+| :-----------------: | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|       Cluster       | cluster1 (`kubectl config use-context cluster1-admin@cluster1`)                                                                                                                                                                                                                    |
+| Acceptance criteria | - Helm repo `argo` (`https://argoproj.github.io/argo-helm`) is added<br/>- chart `argo/argo-cd` version `7.7.3` is rendered via `helm template`<br/>- namespace `argocd`<br/>- CRD installation is disabled (`crds.install=false`)<br/>- output is saved to `~/argo-rendered.yaml` |
+---
+
+|        **10**       | **Restore a Deployment using an existing PersistentVolume**                                                                                                                                                                                                                                                                                                                                                                                                            |
+| :-----------------: | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|       Cluster       | cluster1 (`kubectl config use-context cluster1-admin@cluster1`)                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Acceptance criteria | - ns `db-recover`: the Deployment was deleted, one `PersistentVolume` remains<br/>- create `PersistentVolumeClaim` `pong-pvc` (`ReadWriteOnce`, `250Mi`) bound to that PV<br/>- use a dedicated `storageClassName` (such as `manual`, or matching the PV) so it does not collide with the default `StorageClass` task<br/>- update `~/pong-store-deploy.yaml` (`viktoruj/ping_pong:alpine`) to mount `pong-pvc` and apply it<br/>- Deployment is `Running` and `Ready` |
+---
+
+|        **11**       | **Configure the default StorageClass**                                                                                                                                                                                                                                                                                                                      |
+| :-----------------: | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|       Cluster       | cluster1 (`kubectl config use-context cluster1-admin@cluster1`)                                                                                                                                                                                                                                                                                             |
+| Acceptance criteria | - create `StorageClass` `local-fast` with provisioner `rancher.io/local-path` and `volumeBindingMode: WaitForFirstConsumer`<br/>- `local-fast` is the **only** default `StorageClass` (`storageclass.kubernetes.io/is-default-class: "true"`)<br/>- the previous default is removed or set to `"false"`<br/>- existing PVCs and Deployments are not altered |
+---
+
+|        **12**       | **Create an Ingress with rewrite-target**                                                                                                                                                                                                                                                                                                                                                                                              |
+| :-----------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|       Cluster       | cluster1 (`kubectl config use-context cluster1-admin@cluster1`)                                                                                                                                                                                                                                                                                                                                                                        |
+| Acceptance criteria | - ns `rewrite-ns`, create `Ingress` `echo-ing` with `ingressClassName: nginx`<br/>- annotation `nginx.ingress.kubernetes.io/rewrite-target: /`<br/>- host `pong.example.org`, path `/echo`, `pathType: Prefix`<br/>- routes to Service `pong-echo-svc` on port `8080` (`viktoruj/ping_pong:latest`)<br/>- check: `curl -o /dev/null -s -w "%{http_code}\n" -H "Host: pong.example.org" http://<node-ip>:<nodeport>/echo` returns `200` |
+---
+
+|        **13**       | **Choose the least-permissive NetworkPolicy**                                                                                                                                                                                                                                                                                                                                                                                                 |
+| :-----------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|       Cluster       | cluster2 (`kubectl config use-context cluster2-admin@cluster2`)                                                                                                                                                                                                                                                                                                                                                                               |
+| Acceptance criteria | - Deployment `ping-front` (ns `front-tier`) must reach Deployment `pong-back` (ns `back-tier`) on TCP port `8080`<br/>- inspect Deployments, namespaces, and candidate YAML files in `~/netpol-candidates/`<br/>- do **not** modify or delete files in `~/netpol-candidates/`<br/>- apply only the least-permissive `NetworkPolicy`, allowing traffic strictly from `ping-front` in `front-tier` to `pong-back` in `back-tier` on port `8080` |
+---
+
+|        **14**       | **Balance resource requests on a constrained node**                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| :-----------------: | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|       Cluster       | cluster3 (`kubectl config use-context cluster3-admin@cluster3`)                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Acceptance criteria | - ns `tight-node`, Deployment `pong-portal` (`3` replicas, `initContainer` `init-pong`, container `pong-app`, image `viktoruj/ping_pong`) cannot run all replicas due to high requests<br/>- scale to `0` to inspect baseline usage<br/>- reserve ~`10–15%` node overhead and divide the remaining `Allocatable` CPU and memory evenly across `3` Pods<br/>- set identical `requests` on both `initContainers` and `containers`<br/>- do not modify `limits`<br/>- scale back to `3`; all `3` Pods are `Running` and `Ready` |
+---
+
+|        **15**       | **Repair control-plane static Pods**                                                                                                                                                                                                                                                                                                   |
+| :-----------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|       Cluster       | cluster3 (`kubectl config use-context cluster3-admin@cluster3`)                                                                                                                                                                                                                                                                        |
+| Acceptance criteria | - static Pod manifests in `/etc/kubernetes/manifests/` are misconfigured, causing `kubectl` or scheduling failures<br/>- examples: invalid `--etcd-servers` endpoint in `kube-apiserver.yaml`, excessive CPU `requests` in `kube-scheduler.yaml`<br/>- diagnose and repair the manifests<br/>- control plane and Pods operate normally |
+---
+
+|        **16**       | **RBAC: ClusterRole, ServiceAccount and RoleBinding**                                                                                                                                                                                                                                                       |
+| :-----------------: | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|       Cluster       | cluster1 (`kubectl config use-context cluster1-admin@cluster1`)                                                                                                                                                                                                                                             |
+| Acceptance criteria | - create `ClusterRole` `controller-creator-role` allowing **only** `create` on `deployments`, `statefulsets`, `daemonsets` (apiGroup `apps`)<br/>- create `ServiceAccount` `automation-token` in ns `rbac-team`<br/>- bind `controller-creator-role` to it with a `RoleBinding` strictly within `rbac-team` |
+---
+
+|        **17**       | **Update TLS protocols in an nginx ConfigMap**                                                                                                                                                                                                                                                                                                                                                                   |
+| :-----------------: | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|       Cluster       | cluster3 (`kubectl config use-context cluster3-admin@cluster3`)                                                                                                                                                                                                                                                                                                                                                  |
+| Acceptance criteria | - ns `pong-tls-static`, ConfigMap `nginx-tls-cm` used by Deployment `pong-tls-proxy`<br/>- `ssl_protocols TLSv1.2 TLSv1.3;` is set (allows both `TLSv1.2` and `TLSv1.3`)<br/>- IP of Service `pong-tls-svc` is added to `/etc/hosts` for `static.pong.local`<br/>- `nginx-tls-cm` has `immutable: true`<br/>- `pong-tls-proxy` is restarted<br/>- check: `curl -k --tls-max 1.2 https://static.pong.local` works |
+---
