@@ -1,0 +1,91 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gw-split
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pong-stable
+  namespace: gw-split
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pong-stable
+  template:
+    metadata:
+      labels:
+        app: pong-stable
+    spec:
+      containers:
+      - name: pong-stable
+        image: viktoruj/ping_pong:latest
+        env:
+        - name: SERVER_NAME
+          value: pong-stable
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pong-stable-svc
+  namespace: gw-split
+spec:
+  selector:
+    app: pong-stable
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pong-canary
+  namespace: gw-split
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pong-canary
+  template:
+    metadata:
+      labels:
+        app: pong-canary
+    spec:
+      containers:
+      - name: pong-canary
+        image: viktoruj/ping_pong:latest
+        env:
+        - name: SERVER_NAME
+          value: pong-canary
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pong-canary-svc
+  namespace: gw-split
+spec:
+  selector:
+    app: pong-canary
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: edge-gw
+  namespace: gw-split
+spec:
+  gatewayClassName: nginx
+  listeners:
+  - name: http
+    port: 80
+    protocol: HTTP
+    allowedRoutes:
+      namespaces:
+        from: Same

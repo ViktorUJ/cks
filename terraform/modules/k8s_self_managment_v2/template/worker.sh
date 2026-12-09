@@ -23,6 +23,11 @@ chmod 600 /home/ubuntu/.ssh/id_rsa
 chown ubuntu:ubuntu /home/ubuntu/.ssh/id_rsa
 echo "${ssh_pub_key}">>/home/ubuntu/.ssh/authorized_keys
 
+set_hostname_sh=${set_hostname}
+if [[ "$set_hostname_sh" == "true" ]]; then
+  hostnamectl set-hostname ${node_name}
+  echo "127.0.1.1 ${node_name}" >> /etc/hosts
+fi
 date
 swapoff -a
 

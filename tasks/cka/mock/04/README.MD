@@ -2,16 +2,16 @@
 
 > **Note:** All scenarios in this set are original authorial lab exercises mapped to CKA domains, using synthetic identifiers and [`viktoruj/ping_pong`](https://github.com/ViktorUJ/cks/tree/master/docker/ping_pong) (`viktoruj/ping_pong:latest` and `viktoruj/ping_pong:alpine`) for workload tasks.
 
-## Cluster topology (4 clusters, 5 VMs total)
+## Cluster topology (4 clusters, 6 VMs total)
 
 - **`cluster1` (`1 CP`, 1 VM):** main single-node control-plane cluster for Kustomize, `HTTPRoute` traffic splitting, storage, `kubectl top`, Service/NetworkPolicy fixes, Helm upgrades, Pod probes, `ResourceQuota`/PVC expansion, and rollouts (`#3`, `#4`, `#8`, `#9`, `#12`, `#13`, `#14`, `#15`, `#17`).
-- **`cluster2` (`1 CP + 1 Worker`, 2 VM):** two-node cluster for control-plane `kubeadm upgrade` (`#1`), Pod Security Admission `restricted` (`#6`), node `NoSchedule` taints and tolerations (`#7`), and node draining / `Ready` un-tainted node counting (`#10`).
+- **`cluster2` (`1 CP + 2 Workers`, 3 VM, Kubernetes `v1.34.0`):** three-node cluster with the nodes `cp-main-01`, `worker-special-01` and `worker-maint-02` for control-plane `kubeadm upgrade` (`#1`), Pod Security Admission `restricted` (`#6`), node `NoSchedule` taints and tolerations (`#7`), and node draining / `Ready` un-tainted node counting (`#10`).
 - **`cluster3` (`1 CP`, 1 VM):** single-node control-plane cluster for `etcd` snapshot save/restore (`#2`) and strict `TLSv1.3`-only ConfigMap enforcement (`#16`).
 - **`cluster4` (`1 CP`, 1 VM):** single-node cluster for `kubelet` / `containerd` troubleshooting (`#5`) and `CoreDNS` / `kube-dns` endpoints repair (`#11`).
 
 ## Deployment
 
-Prepare AWS access, Terraform state storage, and the required tools using the [Docker quick start](../../../../docs/run_from_docker.MD). Run all `make` commands below from the **repository root on the controlling machine**.
+Prepare AWS access, Terraform state storage, and the required tools using the [Docker quick start](../../../../docs/run_from_docker.MD). Run all `make` commands below from the **repository root on the controlling machine**. Check this mock's [env.hcl](env.hcl), including its region and instance settings, before deployment.
 
 ```bash
 TASK=04 make run_cka_mock
@@ -46,7 +46,7 @@ sudo cloud-init status --wait
 source ~/.bashrc
 ```
 
-Work from the workstation. Select the Kubernetes context named in each task; use `ssh <node_name>` from the workstation when a task requires access to a cluster node. Check the remaining time with:
+Work from the workstation. Select the Kubernetes context named in each task; use `ssh <node_name>` from the workstation when a task requires access to a cluster node. Short aliases for the control-plane nodes are prepared: `ssh cluster1`, `ssh cluster3`, `ssh cluster4` and `ssh cp-main-01` (the control plane of cluster2). Check the remaining time with:
 
 ```bash
 time_left
@@ -61,6 +61,8 @@ Run on the workstation:
 ```bash
 check_result
 ```
+
+After your attempt, review the [reference solutions](worker/files/solutions) and [automated checks](worker/files/tests.bats). The maximum score is 100 points.
 
 ## Delete the environment
 
