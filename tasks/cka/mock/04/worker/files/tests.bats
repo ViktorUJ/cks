@@ -192,14 +192,14 @@ EOF
   echo "enforce=$r"
   check 2 test "$r" = "restricted"
 }
-@test "6.2 Pod pong-unhardened is Running in pss-locked" {
-  r=$(k2 get pod pong-unhardened -n pss-locked -o jsonpath='{.status.phase}' 2>/dev/null || true)
-  echo "phase=$r"
-  check 2 test "$r" = "Running"
+@test "6.2 Deployment pong-unhardened is Running in pss-locked" {
+  r=$(k2 get deploy pong-unhardened -n pss-locked -o jsonpath='{.spec.replicas}/{.status.readyReplicas}' 2>/dev/null || true)
+  echo "replicas/ready=$r"
+  check 2 test "$r" = "1/1"
 }
 @test "6.3 Pod has the restricted securityContext" {
-  r=$(k2 get pod pong-unhardened -n pss-locked -o json 2>/dev/null | jq -r '
-    . as $p | $p.spec.containers[0] as $c
+  r=$(k2 get pods -n pss-locked -l app=pong-unhardened -o json 2>/dev/null | jq -r '
+    .items[0] as $p | $p.spec.containers[0] as $c
     | [ (($c.securityContext.runAsNonRoot // $p.spec.securityContext.runAsNonRoot) == true),
         (($c.securityContext.runAsUser // $p.spec.securityContext.runAsUser) == 1000),
         (($c.securityContext.seccompProfile.type // $p.spec.securityContext.seccompProfile.type) == "RuntimeDefault"),
@@ -363,6 +363,7 @@ EOF
   r=$(k1 get pod dual-pong -n health-check -o json 2>/dev/null | jq -r '.spec.containers[]|select(.name=="pong-primary")|
     if (.image=="viktoruj/ping_pong:latest"
       and ([.env[]|select(.name=="SRV_PORT" and .value=="8080")]|length)==1
+      and ([.env[]|select(.name=="METRIC_PORT" and .value=="9091")]|length)==1
       and ([.env[]|select(.name=="SERVER_NAME" and .value=="primary")]|length)==1
       and .readinessProbe.httpGet.path=="/" and (.readinessProbe.httpGet.port|tostring)=="8080"
       and .livenessProbe.httpGet.path=="/" and (.livenessProbe.httpGet.port|tostring)=="8080") then "yes" else "no" end' || true)
@@ -373,6 +374,7 @@ EOF
   r=$(k1 get pod dual-pong -n health-check -o json 2>/dev/null | jq -r '.spec.containers[]|select(.name=="pong-aux")|
     if (.image=="viktoruj/ping_pong:alpine"
       and ([.env[]|select(.name=="SRV_PORT" and .value=="9090")]|length)==1
+      and ([.env[]|select(.name=="METRIC_PORT" and .value=="9092")]|length)==1
       and ([.env[]|select(.name=="SERVER_NAME" and .value=="aux")]|length)==1) then "yes" else "no" end' || true)
   echo "pong-aux=$r"
   check 1 test "$r" = "yes"
@@ -435,8 +437,9 @@ EOF
 curl -sk --tlsv1.3 --max-time 10 -o /dev/null -w '%{http_code}' https://$ip
 EOF
 )
-  echo "http_code=$r"
-  check 2 test "$r" = "200"
+  conf=$(k3 get cm shield-nginx-conf -n public-edge -o jsonpath='{.data.nginx\.conf}' 2>/dev/null | grep -c 'ssl_protocols TLSv1.3;' || true)
+  echo "http_code=$r tls13_only_config=$conf"
+  check 2 test "$r" = "200" -a "$conf" -ge 1
 }
 
 # ------------------------------------------------------------------ 17 (6 points)

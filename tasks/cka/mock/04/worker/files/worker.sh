@@ -81,15 +81,29 @@ YAML
 
 # ---------------------------------------------------------------- question 6: manifest to harden
 cat > $HOME_DIR/pong-unhardened.yaml <<'YAML'
-apiVersion: v1
-kind: Pod
+apiVersion: apps/v1
+kind: Deployment
 metadata:
   name: pong-unhardened
   namespace: pss-locked
 spec:
-  containers:
-  - name: pong
-    image: viktoruj/ping_pong:alpine
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pong-unhardened
+  template:
+    metadata:
+      labels:
+        app: pong-unhardened
+    spec:
+      tolerations:
+      - key: ACCESS_LEVEL
+        operator: Equal
+        value: approved
+        effect: NoSchedule
+      containers:
+      - name: pong
+        image: viktoruj/ping_pong:alpine
 YAML
 
 # ---------------------------------------------------------------- question 13: local Helm chart and the release revision 1

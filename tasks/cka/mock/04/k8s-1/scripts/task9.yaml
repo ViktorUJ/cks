@@ -16,8 +16,8 @@ spec:
     image: viktoruj/ping_pong:alpine
     command: ["/bin/sh", "-c", "while :; do :; done"]
     resources:
-      requests: {cpu: 100m, memory: 16Mi}
-      limits: {cpu: 100m, memory: 64Mi}
+      requests: {cpu: 50m, memory: 16Mi}
+      limits: {cpu: 50m, memory: 64Mi}
 ---
 apiVersion: v1
 kind: Pod
@@ -32,8 +32,8 @@ spec:
     image: viktoruj/ping_pong:alpine
     command: ["/bin/sh", "-c", "while :; do :; done"]
     resources:
-      requests: {cpu: 400m, memory: 16Mi}
-      limits: {cpu: 400m, memory: 64Mi}
+      requests: {cpu: 150m, memory: 16Mi}
+      limits: {cpu: 150m, memory: 64Mi}
 ---
 apiVersion: v1
 kind: Pod
@@ -63,5 +63,5 @@ spec:
     image: viktoruj/ping_pong:alpine
     command: ["/bin/sh", "-c", "while :; do :; done"]
     resources:
-      requests: {cpu: 600m, memory: 16Mi}
-      limits: {cpu: 600m, memory: 64Mi}
+      requests: {cpu: 300m, memory: 16Mi}
+      limits: {cpu: 300m, memory: 64Mi}
