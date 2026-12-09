@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tight-node
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pong-portal
+  namespace: tight-node
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: pong-portal
+  template:
+    metadata:
+      labels:
+        app: pong-portal
+    spec:
+      initContainers:
+      - name: init-pong
+        image: viktoruj/ping_pong:alpine
+        command: ["/bin/sh", "-c", "echo init done"]
+        resources:
+          requests:
+            cpu: 800m
+            memory: 1Gi
+          limits:
+            cpu: "2"
+            memory: 2Gi
+      containers:
+      - name: pong-app
+        image: viktoruj/ping_pong:alpine
+        resources:
+          requests:
+            cpu: 800m
+            memory: 1Gi
+          limits:
+            cpu: "2"
+            memory: 2Gi

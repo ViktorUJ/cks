@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: autoscale
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pong-api
+  namespace: autoscale
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pong-api
+  template:
+    metadata:
+      labels:
+        app: pong-api
+    spec:
+      containers:
+      - name: pong-api
+        image: viktoruj/ping_pong:latest
+        resources:
+          requests:
+            cpu: 50m
+            memory: 32Mi
+          limits:
+            cpu: 200m
+            memory: 128Mi

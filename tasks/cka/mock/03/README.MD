@@ -11,7 +11,7 @@
 
 ## Deployment
 
-Prepare AWS access, Terraform state storage, and the required tools using the [Docker quick start](../../../../docs/run_from_docker.MD). Run all `make` commands below from the **repository root on the controlling machine**.
+Prepare AWS access, Terraform state storage, and the required tools using the [Docker quick start](../../../../docs/run_from_docker.MD). Run all `make` commands below from the **repository root on the controlling machine**. Check this mock's [env.hcl](env.hcl), including its region and instance settings, before deployment.
 
 ```bash
 TASK=03 make run_cka_mock
@@ -46,7 +46,7 @@ sudo cloud-init status --wait
 source ~/.bashrc
 ```
 
-Work from the workstation. Select the Kubernetes context named in each task; use `ssh <node_name>` from the workstation when a task requires access to a cluster node. Check the remaining time with:
+Work from the workstation. Select the Kubernetes context named in each task; use `ssh <node_name>` from the workstation when a task requires access to a cluster node. Short aliases for the control-plane nodes are prepared: `ssh cluster1`, `ssh cluster2`, `ssh cluster3`, `ssh cluster4`. Check the remaining time with:
 
 ```bash
 time_left
@@ -61,6 +61,8 @@ Run on the workstation:
 ```bash
 check_result
 ```
+
+After your attempt, review the [reference solutions](worker/files/solutions) and [automated checks](worker/files/tests.bats). The maximum score is 100 points.
 
 ## Delete the environment
 
@@ -121,7 +123,7 @@ This includes all available language translations of these pages (e.g. https://k
 |        **3**        | **Install cri-dockerd and tune kernel parameters**                                                                                                                                                                                                                                                                                                                                                    |
 | :-----------------: | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 |         Host        | `ssh cluster4`                                                                                                                                                                                                                                                                                                                                                                                        |
-| Acceptance criteria | - package `~/cri-dockerd_0.3.16.3-0.ubuntu-noble_amd64.deb` is installed via `dpkg`<br/>- `cri-docker` service and socket units are enabled and started<br/>- `net.bridge.bridge-nf-call-iptables = 1`, `net.ipv6.conf.all.forwarding = 1`, `net.ipv4.ip_forward = 1` persist across reboots<br/>- modules `overlay` and `br_netfilter` are loaded if needed<br/>- the values are applied immediately |
+| Acceptance criteria | - package `~/cri-dockerd_0.3.16.3-0.ubuntu-jammy_amd64.deb` is installed via `dpkg`<br/>- `cri-docker` service and socket units are enabled and started<br/>- `net.bridge.bridge-nf-call-iptables = 1`, `net.ipv6.conf.all.forwarding = 1`, `net.ipv4.ip_forward = 1` persist across reboots<br/>- modules `overlay` and `br_netfilter` are loaded if needed<br/>- the values are applied immediately |
 ---
 
 |        **4**        | **Install a CNI plugin with NetworkPolicy support**                                                                                                                                                                                                                                                                                   |

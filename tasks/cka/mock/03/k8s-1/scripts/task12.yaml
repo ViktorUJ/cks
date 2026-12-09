@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: rewrite-ns
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pong-echo
+  namespace: rewrite-ns
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pong-echo
+  template:
+    metadata:
+      labels:
+        app: pong-echo
+    spec:
+      containers:
+      - name: pong-echo
+        image: viktoruj/ping_pong:latest
+        env:
+        - name: SERVER_NAME
+          value: pong-echo
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pong-echo-svc
+  namespace: rewrite-ns
+spec:
+  selector:
+    app: pong-echo
+  ports:
+  - port: 8080
+    targetPort: 8080
