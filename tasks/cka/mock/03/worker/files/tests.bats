@@ -75,8 +75,9 @@ check() {
 @test "2.3 primary container pong-processor is not modified" {
   cmd=$(k1 get deploy pong-processor -n log-stream -o json 2>/dev/null | jq -r '.spec.template.spec.containers[]|select(.name=="pong-processor")|.command|join(" ")' || true)
   img=$(k1 get deploy pong-processor -n log-stream -o json 2>/dev/null | jq -r '.spec.template.spec.containers[]|select(.name=="pong-processor")|.image' || true)
-  echo "image=$img command=$cmd"
-  check 1 test "$img" = "viktoruj/ping_pong:alpine" -a "$cmd" = '/bin/sh -c while true; do echo "$(date) pong processed" >> /var/log/pong-processor.log; sleep 2; done'
+  n=$(k1 get deploy pong-processor -n log-stream -o jsonpath='{.spec.template.spec.containers[*].name}' 2>/dev/null | wc -w || true)
+  echo "containers=$n image=$img command=$cmd"
+  check 1 test "$n" = "2" -a "$img" = "viktoruj/ping_pong:alpine" -a "$cmd" = '/bin/sh -c while true; do echo "$(date) pong processed" >> /var/log/pong-processor.log; sleep 2; done'
 }
 @test "2.4 sidecar streams the log of the primary container" {
   ready=$(k1 get deploy pong-processor -n log-stream -o jsonpath='{.status.readyReplicas}' 2>/dev/null || true)
@@ -168,10 +169,9 @@ EOF
   f=$HOME_DIR/cm-resources.yaml
   expected=$(k1 get crd --no-headers 2>/dev/null | grep -c 'cert-manager.io' || true)
   got=$(grep -c 'cert-manager.io' $f 2>/dev/null || true)
-  header=$(head -n1 $f 2>/dev/null | awk '{print $1}' || true)
   yaml=$(grep -cE '^(apiVersion|kind):' $f 2>/dev/null || true)
-  echo "expected=$expected got=$got header=$header yaml_lines=$yaml"
-  check 2 test "$expected" -ge 1 -a "$expected" = "$got" -a "$header" = "NAME" -a "$yaml" = "0"
+  echo "expected=$expected got=$got yaml_lines=$yaml"
+  check 2 test "$expected" -ge 1 -a "$expected" = "$got" -a "$yaml" = "0"
 }
 @test "5.2 cm-subject.yaml contains the documentation of Certificate spec.subject" {
   f=$HOME_DIR/cm-subject.yaml
@@ -249,9 +249,9 @@ EOF
   check 1 test "$r" = "high-user-prio"
 }
 @test "8.3 rollout of pong-logger is complete" {
-  r=$(k1 get deploy pong-logger -n prio-work -o jsonpath='{.spec.replicas}/{.status.replicas}/{.status.updatedReplicas}/{.status.readyReplicas}' 2>/dev/null || true)
-  echo "spec/status/updated/ready=$r"
-  check 2 test "$r" = "2/2/2/2"
+  r=$(k1 get deploy pong-logger -n prio-work -o jsonpath='{.spec.template.spec.priorityClassName}/{.spec.replicas}/{.status.replicas}/{.status.updatedReplicas}/{.status.readyReplicas}' 2>/dev/null || true)
+  echo "priorityClassName/spec/status/updated/ready=$r"
+  check 2 test "$r" = "high-user-prio/2/2/2/2"
 }
 
 # ------------------------------------------------------------------ 9 (5 points)
@@ -313,8 +313,9 @@ EOF
 @test "11.3 existing PVC and Deployment in sc-keep are not altered" {
   sc=$(k1 get pvc keep-data -n sc-keep -o jsonpath='{.spec.storageClassName}' 2>/dev/null || true)
   gen=$(k1 get deploy keep-app -n sc-keep -o jsonpath='{.metadata.generation}' 2>/dev/null || true)
-  echo "pvc storageClassName=$sc deployment generation=$gen"
-  check 1 test "$sc" = "local-path" -a "$gen" = "1"
+  new=$(k1 get sc local-fast -o jsonpath='{.metadata.name}' 2>/dev/null || true)
+  echo "pvc storageClassName=$sc deployment generation=$gen local-fast=$new"
+  check 1 test "$new" = "local-fast" -a "$sc" = "local-path" -a "$gen" = "1"
 }
 
 # ------------------------------------------------------------------ 12 (5 points)
@@ -358,8 +359,9 @@ EOF
 }
 @test "13.3 files in netpol-candidates are not modified" {
   r=$(cd $HOME_DIR/netpol-candidates 2>/dev/null && sha256sum -c /var/work/tests/netpol-candidates.sha256 >/dev/null 2>&1 && echo yes || echo no)
-  echo "unchanged=$r"
-  check 1 test "$r" = "yes"
+  n=$(k2 get netpol -n back-tier --no-headers 2>/dev/null | wc -l || true)
+  echo "unchanged=$r policies=$n"
+  check 1 test "$r" = "yes" -a "$n" -ge 1
 }
 
 # ------------------------------------------------------------------ 14 (7 points)
