@@ -38,36 +38,36 @@ check() {
 }
 
 # ------------------------------------------------------------------ 1 (8 points)
-@test "1.1 control-plane node cp-main-01 is Ready and runs kubelet v1.34.1" {
+@test "1.1 control-plane node cp-main-01 is Ready and runs kubelet v1.37.4" {
   v=$(k2 get node cp-main-01 -o jsonpath='{.status.nodeInfo.kubeletVersion}' 2>/dev/null || true)
   r=$(k2 get node cp-main-01 -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}' 2>/dev/null || true)
   echo "version=$v ready=$r"
-  check 3 test "$v" = "v1.34.1" -a "$r" = "True"
+  check 3 test "$v" = "v1.37.4" -a "$r" = "True"
 }
-@test "1.2 control-plane components run v1.34.1" {
-  n=$(k2 get pods -n kube-system -l tier=control-plane -o json 2>/dev/null | jq '[.items[]|select(.metadata.name|test("^kube-(apiserver|controller-manager|scheduler)"))|select(.spec.containers[0].image|endswith(":v1.34.1"))]|length' || true)
-  echo "components on v1.34.1=$n"
+@test "1.2 control-plane components run v1.37.4" {
+  n=$(k2 get pods -n kube-system -l tier=control-plane -o json 2>/dev/null | jq '[.items[]|select(.metadata.name|test("^kube-(apiserver|controller-manager|scheduler)"))|select(.spec.containers[0].image|endswith(":v1.37.4"))]|length' || true)
+  echo "components on v1.37.4=$n"
   check 2 test "$n" = "3"
 }
 @test "1.3 cp-main-01 is uncordoned" {
   v=$(k2 get node cp-main-01 -o jsonpath='{.status.nodeInfo.kubeletVersion}' 2>/dev/null || true)
   u=$(k2 get node cp-main-01 -o jsonpath='{.spec.unschedulable}' 2>/dev/null || true)
   echo "version=$v unschedulable=$u"
-  check 1 test "$v" = "v1.34.1" -a -z "$u"
+  check 1 test "$v" = "v1.37.4" -a -z "$u"
 }
-@test "1.4 worker nodes are untouched (v1.34.0)" {
+@test "1.4 worker nodes are untouched (v1.36.8)" {
   v=$(k2 get node cp-main-01 -o jsonpath='{.status.nodeInfo.kubeletVersion}' 2>/dev/null || true)
   w=$(k2 get nodes -l '!node-role.kubernetes.io/control-plane' -o jsonpath='{.items[*].status.nodeInfo.kubeletVersion}' 2>/dev/null || true)
   echo "cp=$v workers=$w"
-  check 1 test "$v" = "v1.34.1" -a "$w" = "v1.34.0 v1.34.0"
+  check 1 test "$v" = "v1.37.4" -a "$w" = "v1.36.8 v1.36.8"
 }
-@test "1.5 kubeadm, kubelet and kubectl packages are 1.34.1-1.1 on cp-main-01" {
+@test "1.5 kubeadm, kubelet and kubectl packages are 1.37.4-1.1 on cp-main-01" {
   r=$(rsh cp-main-01 <<'EOF' || true
 dpkg-query -W -f='${Package}=${Version}\n' kubeadm kubelet kubectl | sort | tr '\n' ' '
 EOF
 )
   echo "$r"
-  check 1 test "$r" = "kubeadm=1.34.1-1.1 kubectl=1.34.1-1.1 kubelet=1.34.1-1.1 "
+  check 1 test "$r" = "kubeadm=1.37.4-1.1 kubectl=1.37.4-1.1 kubelet=1.37.4-1.1 "
 }
 
 # ------------------------------------------------------------------ 2 (8 points)

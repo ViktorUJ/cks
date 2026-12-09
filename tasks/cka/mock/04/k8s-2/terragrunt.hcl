@@ -38,7 +38,7 @@ inputs = {
   all_spot_subnet       = local.vars.locals.all_spot_subnet
 
   k8s_master = {
-    k8_version         = "1.34.0"
+    k8_version         = "1.36.8"
     kubeadm_init_extra_args = "--node-name=cp-main-01"
     runtime            = local.vars.locals.runtime
     runtime_script     = "template/runtime.sh"
@@ -62,7 +62,7 @@ inputs = {
   }
   k8s_worker = {
     "worker-special-01" = {
-      k8_version         = "1.34.0"
+      k8_version         = "1.36.8"
       instance_type      = local.vars.locals.instance_type
       key_name           = local.vars.locals.key_name
       ami_id             = local.vars.locals.ami_id
@@ -82,7 +82,7 @@ inputs = {
       }
     }
     "worker-maint-02" = {
-      k8_version         = "1.34.0"
+      k8_version         = "1.36.8"
       instance_type      = local.vars.locals.instance_type
       key_name           = local.vars.locals.key_name
       ami_id             = local.vars.locals.ami_id
