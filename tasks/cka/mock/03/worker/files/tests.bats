@@ -41,32 +41,43 @@ check() {
   v=$(k1 get deploy ping-gateway -n edge-gw -o jsonpath='{.spec.template.spec.containers[0].ports[?(@.name=="http")].containerPort}' 2>/dev/null || true)
   p=$(k1 get deploy ping-gateway -n edge-gw -o jsonpath='{.spec.template.spec.containers[0].ports[?(@.name=="http")].protocol}' 2>/dev/null || true)
   echo "containerPort=$v protocol=$p"
-  check 2 test "$v" = "80" -a "$p" = "TCP"
+  check 1 test "$v" = "80" -a "$p" = "TCP"
 }
 @test "1.2 Service ping-gateway-svc is NodePort 80 -> targetPort http" {
   t=$(k1 get svc ping-gateway-svc -n edge-gw -o jsonpath='{.spec.type}' 2>/dev/null || true)
   port=$(k1 get svc ping-gateway-svc -n edge-gw -o jsonpath='{.spec.ports[0].port}' 2>/dev/null || true)
   tp=$(k1 get svc ping-gateway-svc -n edge-gw -o jsonpath='{.spec.ports[0].targetPort}' 2>/dev/null || true)
   echo "type=$t port=$port targetPort=$tp"
-  check 2 test "$t" = "NodePort" -a "$port" = "80" -a "$tp" = "http"
+  check 1 test "$t" = "NodePort" -a "$port" = "80" -a "$tp" = "http"
 }
 @test "1.3 Service ping-gateway-svc has endpoints" {
   e=$(k1 get endpoints ping-gateway-svc -n edge-gw -o jsonpath='{.subsets[*].addresses[*].ip}' 2>/dev/null | wc -w || true)
   echo "endpoints=$e"
   check 1 test "$e" -ge 1
 }
+@test "1.4 Service ping-gateway-svc uses nodePort 31999" {
+  np=$(k1 get svc ping-gateway-svc -n edge-gw -o jsonpath='{.spec.ports[0].nodePort}' 2>/dev/null || true)
+  echo "nodePort=$np"
+  check 1 test "$np" = "31999"
+}
+@test "1.5 curl cluster1:31999 returns Server Name: ping-gateway" {
+  r=$(curl -s --max-time 10 http://cluster1:31999/ 2>/dev/null | grep -m1 '^Server Name:' | tr -d '\r' || true)
+  echo "response=$r"
+  check 1 test "$r" = "Server Name: ping-gateway"
+}
 
 # ------------------------------------------------------------------ 2 (6 points)
-@test "2.1 sidecar container image and command" {
-  img=$(k1 get deploy pong-processor -n log-stream -o json 2>/dev/null | jq -r '.spec.template.spec.containers[]|select(.name=="sidecar")|.image' || true)
-  cmd=$(k1 get deploy pong-processor -n log-stream -o json 2>/dev/null | jq -r '.spec.template.spec.containers[]|select(.name=="sidecar")|((.command//[])+(.args//[]))|join(" ")' || true)
-  echo "image=$img command=$cmd"
-  check 2 test "$img" = "viktoruj/ping_pong:alpine" -a "$cmd" = "/bin/sh -c tail -n+1 -f /var/log/pong-processor.log"
+@test "2.1 native sidecar: image, command and restartPolicy Always" {
+  img=$(k1 get deploy pong-processor -n log-stream -o json 2>/dev/null | jq -r '.spec.template.spec.initContainers[]?|select(.name=="sidecar")|.image' || true)
+  cmd=$(k1 get deploy pong-processor -n log-stream -o json 2>/dev/null | jq -r '.spec.template.spec.initContainers[]?|select(.name=="sidecar")|((.command//[])+(.args//[]))|join(" ")' || true)
+  rp=$(k1 get deploy pong-processor -n log-stream -o json 2>/dev/null | jq -r '.spec.template.spec.initContainers[]?|select(.name=="sidecar")|.restartPolicy' || true)
+  echo "image=$img restartPolicy=$rp command=$cmd"
+  check 2 test "$img" = "viktoruj/ping_pong:alpine" -a "$rp" = "Always" -a "$cmd" = "/bin/sh -c tail -n+1 -f /var/log/pong-processor.log"
 }
 @test "2.2 shared emptyDir volume is mounted at /var/log in both containers" {
   r=$(k1 get deploy pong-processor -n log-stream -o json 2>/dev/null | jq -r '
     . as $d | .spec.template.spec as $s
-    | ([$s.containers[] | select(.name=="sidecar") | .volumeMounts[]? | select(.mountPath=="/var/log") | .name] | first) as $a
+    | ([$s.initContainers[]? | select(.name=="sidecar") | .volumeMounts[]? | select(.mountPath=="/var/log") | .name] | first) as $a
     | ([$s.containers[] | select(.name=="pong-processor") | .volumeMounts[]? | select(.mountPath=="/var/log") | .name] | first) as $b
     | if ($a != null and $a == $b and ([$s.volumes[]? | select(.name==$a and .emptyDir != null)] | length) == 1) then "yes" else "no" end' || true)
   echo "shared=$r"
@@ -77,7 +88,7 @@ check() {
   img=$(k1 get deploy pong-processor -n log-stream -o json 2>/dev/null | jq -r '.spec.template.spec.containers[]|select(.name=="pong-processor")|.image' || true)
   n=$(k1 get deploy pong-processor -n log-stream -o jsonpath='{.spec.template.spec.containers[*].name}' 2>/dev/null | wc -w || true)
   echo "containers=$n image=$img command=$cmd"
-  check 1 test "$n" = "2" -a "$img" = "viktoruj/ping_pong:alpine" -a "$cmd" = '/bin/sh -c while true; do echo "$(date) pong processed" >> /var/log/pong-processor.log; sleep 2; done'
+  check 1 test "$n" = "1" -a "$img" = "viktoruj/ping_pong:alpine" -a "$cmd" = '/bin/sh -c while true; do echo "$(date) pong processed" >> /var/log/pong-processor.log; sleep 2; done'
 }
 @test "2.4 sidecar streams the log of the primary container" {
   ready=$(k1 get deploy pong-processor -n log-stream -o jsonpath='{.status.readyReplicas}' 2>/dev/null || true)
