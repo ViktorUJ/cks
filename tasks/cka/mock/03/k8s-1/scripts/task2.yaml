@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: log-stream
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pong-processor
+  namespace: log-stream
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pong-processor
+  template:
+    metadata:
+      labels:
+        app: pong-processor
+    spec:
+      containers:
+      - name: pong-processor
+        image: viktoruj/ping_pong:alpine
+        command:
+        - /bin/sh
+        - -c
+        - 'while true; do echo "$(date) pong processed" >> /var/log/pong-processor.log; sleep 2; done'

@@ -1,0 +1,72 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: public-edge
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shield-nginx-conf
+  namespace: public-edge
+data:
+  nginx.conf: |
+    events {}
+    http {
+      server {
+        listen 443 ssl;
+        server_name shield.pong.local;
+        ssl_certificate     /etc/nginx/tls/tls.crt;
+        ssl_certificate_key /etc/nginx/tls/tls.key;
+        ssl_protocols TLSv1.2 TLSv1.3;
+        location / {
+          return 200 "shield ok\n";
+        }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shield-proxy
+  namespace: public-edge
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: shield-proxy
+  template:
+    metadata:
+      labels:
+        app: shield-proxy
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.29-alpine
+        ports:
+        - containerPort: 443
+        volumeMounts:
+        - name: conf
+          mountPath: /etc/nginx/nginx.conf
+          subPath: nginx.conf
+        - name: tls
+          mountPath: /etc/nginx/tls
+          readOnly: true
+      volumes:
+      - name: conf
+        configMap:
+          name: shield-nginx-conf
+      - name: tls
+        secret:
+          secretName: shield-tls
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shield-svc
+  namespace: public-edge
+spec:
+  selector:
+    app: shield-proxy
+  ports:
+  - port: 443
+    targetPort: 443

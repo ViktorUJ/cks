@@ -15,6 +15,7 @@ resource "aws_launch_template" "worker" {
       task_script_url     = each.value.task_script_url
       node_name           = each.key
       node_labels         = each.value.node_labels
+      set_hostname        = each.value.set_hostname
       ssh_private_key     = each.value.ssh.private_key
       ssh_pub_key         = each.value.ssh.pub_key
       ssh_password        = random_string.ssh.result

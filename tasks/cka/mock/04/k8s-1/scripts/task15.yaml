@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: quota-zone
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: zone-quota
+  namespace: quota-zone
+spec:
+  hard:
+    requests.cpu: 500m
+    requests.memory: 512Mi
+    limits.cpu: "1"
+    limits.memory: 1Gi
+    requests.storage: 400Mi
+    persistentvolumeclaims: "2"
+---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: expandable
+provisioner: kubernetes.io/no-provisioner
+allowVolumeExpansion: true
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pong-disk-pv
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+  - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: expandable
+  hostPath:
+    path: /mnt/data/pong-disk
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pong-disk-pvc
+  namespace: quota-zone
+spec:
+  accessModes:
+  - ReadWriteOnce
+  storageClassName: expandable
+  resources:
+    requests:
+      storage: 100Mi

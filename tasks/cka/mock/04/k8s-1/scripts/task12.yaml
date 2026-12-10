@@ -1,0 +1,81 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: order-flow
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: order-clients
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pong-orders
+  namespace: order-flow
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: pong-orders
+  template:
+    metadata:
+      labels:
+        app: pong-orders
+    spec:
+      containers:
+      - name: pong-orders
+        image: viktoruj/ping_pong:latest
+        env:
+        - name: SERVER_NAME
+          value: pong-orders
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pong-orders-svc
+  namespace: order-flow
+spec:
+  selector:
+    app: pong-order
+  ports:
+  - port: 80
+    targetPort: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-order-ingress
+  namespace: order-flow
+spec:
+  podSelector:
+    matchLabels:
+      app: pong-orders
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: order-clients
+      podSelector:
+        matchLabels:
+          role: client
+    ports:
+    - protocol: TCP
+      port: 80
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+  namespace: order-clients
+  labels:
+    role: client
+spec:
+  containers:
+  - name: client
+    image: viktoruj/ping_pong:alpine
+    command: ["/bin/sh", "-c", "sleep infinity"]

@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: maint-lab
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: maint-demo
+  namespace: maint-lab
+spec:
+  replicas: 6
+  selector:
+    matchLabels:
+      app: maint-demo
+  template:
+    metadata:
+      labels:
+        app: maint-demo
+    spec:
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app: maint-demo
+      containers:
+      - name: maint-demo
+        image: viktoruj/ping_pong:alpine
+        volumeMounts:
+        - name: cache
+          mountPath: /cache
+      volumes:
+      - name: cache
+        emptyDir: {}
