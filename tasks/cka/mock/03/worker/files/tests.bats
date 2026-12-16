@@ -447,7 +447,7 @@ PY
   req=$(k3 get deploy pong-portal -n tight-node -o jsonpath='{.spec.template.spec.containers[0].resources.requests.cpu}' 2>/dev/null || true)
   echo "limits=$r cpu_request=$req"
   # the initial request is 800m: untouched limits count only after the requests are changed
-  check 1 test "$r" = "2/2Gi,2/2Gi" -a -n "$req" -a "$req" != "800m"
+  check 1 test "$r" = "1/1100Mi,1/1100Mi" -a -n "$req" -a "$req" != "800m"
 }
 
 # ------------------------------------------------------------------ 15 (9 points)
@@ -509,18 +509,18 @@ PY
 
 # ------------------------------------------------------------------ 17 (8 points)
 @test "17.1 ConfigMap nginx-tls-cm allows TLSv1.2 and TLSv1.3" {
-  r=$(k3 get cm nginx-tls-cm -n pong-tls-static -o jsonpath='{.data.nginx\.conf}' 2>/dev/null | grep -E '^[[:space:]]*ssl_protocols' | tr -s ' ' | sed -e 's/^ //' -e 's/;$//' || true)
+  r=$(k1 get cm nginx-tls-cm -n pong-tls-static -o jsonpath='{.data.nginx\.conf}' 2>/dev/null | grep -E '^[[:space:]]*ssl_protocols' | tr -s ' ' | sed -e 's/^ //' -e 's/;$//' || true)
   echo "directive=$r"
   check 2 test "$r" = "ssl_protocols TLSv1.2 TLSv1.3"
 }
 @test "17.2 ConfigMap nginx-tls-cm is immutable" {
-  r=$(k3 get cm nginx-tls-cm -n pong-tls-static -o jsonpath='{.immutable}' 2>/dev/null || true)
+  r=$(k1 get cm nginx-tls-cm -n pong-tls-static -o jsonpath='{.immutable}' 2>/dev/null || true)
   echo "immutable=$r"
   check 1 test "$r" = "true"
 }
 @test "17.3 static.pong.local resolves to the Service IP in /etc/hosts" {
-  ip=$(k3 get svc pong-tls-svc -n pong-tls-static -o jsonpath='{.spec.clusterIP}' 2>/dev/null || true)
-  node=$(rsh cluster3 <<'EOF' || true
+  ip=$(k1 get svc pong-tls-svc -n pong-tls-static -o jsonpath='{.spec.clusterIP}' 2>/dev/null || true)
+  node=$(rsh cluster1 <<'EOF' || true
 getent hosts static.pong.local | awk '{print $1}' | head -n1
 EOF
 )
@@ -531,14 +531,14 @@ EOF
   check 2 test "$match" = "yes"
 }
 @test "17.4 pong-tls-proxy runs with the updated configuration" {
-  ready=$(k3 get deploy pong-tls-proxy -n pong-tls-static -o jsonpath='{.status.readyReplicas}' 2>/dev/null || true)
-  conf=$(k3 exec deploy/pong-tls-proxy -n pong-tls-static -- grep -E 'ssl_protocols' /etc/nginx/nginx.conf 2>/dev/null | tr -s ' ' | sed -e 's/^ //' -e 's/;$//' || true)
+  ready=$(k1 get deploy pong-tls-proxy -n pong-tls-static -o jsonpath='{.status.readyReplicas}' 2>/dev/null || true)
+  conf=$(k1 exec deploy/pong-tls-proxy -n pong-tls-static -- grep -E 'ssl_protocols' /etc/nginx/nginx.conf 2>/dev/null | tr -s ' ' | sed -e 's/^ //' -e 's/;$//' || true)
   echo "ready=$ready running config=$conf"
   check 1 test "$ready" = "1" -a "$conf" = "ssl_protocols TLSv1.2 TLSv1.3"
 }
 @test "17.5 TLSv1.2 handshake to the proxy works (curl --tls-max 1.2 from the node)" {
-  ip=$(k3 get svc pong-tls-svc -n pong-tls-static -o jsonpath='{.spec.clusterIP}' 2>/dev/null || true)
-  r=$(rsh cluster3 <<EOF || true
+  ip=$(k1 get svc pong-tls-svc -n pong-tls-static -o jsonpath='{.spec.clusterIP}' 2>/dev/null || true)
+  r=$(rsh cluster1 <<EOF || true
 curl -sk --tls-max 1.2 --max-time 10 --resolve static.pong.local:443:$ip -o /dev/null -w '%{http_code}' https://static.pong.local
 EOF
 )

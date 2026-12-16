@@ -27,8 +27,8 @@ spec:
             cpu: 800m
             memory: 1Gi
           limits:
-            cpu: "2"
-            memory: 2Gi
+            cpu: "1"
+            memory: 1100Mi
       containers:
       - name: pong-app
         image: viktoruj/ping_pong:alpine
@@ -37,5 +37,5 @@ spec:
             cpu: 800m
             memory: 1Gi
           limits:
-            cpu: "2"
-            memory: 2Gi
+            cpu: "1"
+            memory: 1100Mi

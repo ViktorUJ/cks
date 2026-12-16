@@ -57,6 +57,15 @@ openssl req -x509 -nodes -newkey rsa:2048 -days 365 \
 kubectl create secret tls pong-tls -n gw-migrate --cert=/tmp/pong-tls.crt --key=/tmp/pong-tls.key
 rm -f /tmp/pong-tls.key /tmp/pong-tls.crt
 
+# question 17: nginx TLS proxy (TLSv1.3 only) behind Service pong-tls-svc
+kubectl apply -f ${BASE_URL}/task17.yaml
+openssl req -x509 -nodes -newkey rsa:2048 -days 365 \
+  -keyout /tmp/static-tls.key -out /tmp/static-tls.crt \
+  -subj "/CN=static.pong.local" -addext "subjectAltName=DNS:static.pong.local"
+kubectl create secret tls static-tls -n pong-tls-static --cert=/tmp/static-tls.crt --key=/tmp/static-tls.key
+rm -f /tmp/static-tls.key /tmp/static-tls.crt
+kubectl -n pong-tls-static rollout status deployment/pong-tls-proxy --timeout=300s
+
 # the PersistentVolume for question 10 stores data on the node
 mkdir -p /mnt/data/pong-recovered
 chmod 777 /mnt/data/pong-recovered
