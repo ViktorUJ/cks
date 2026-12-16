@@ -204,7 +204,7 @@ EOF
 @test "6.2 Gateway has an HTTPS listener for gw.pong.k8s.local with the TLS secret of the Ingress" {
   r=$(k1 get gateway pong-gateway -n gw-migrate -o json 2>/dev/null | jq -r '[.spec.listeners[]|select(.protocol=="HTTPS" and .hostname=="gw.pong.k8s.local")|.tls.certificateRefs[0].name]|first' || true)
   echo "tls secret=$r"
-  check 2 test "$r" = "pong-tls"
+  check 1 test "$r" = "pong-tls"
 }
 @test "6.3 HTTPRoute pong-route is attached to pong-gateway for gw.pong.k8s.local" {
   p=$(k1 get httproute pong-route -n gw-migrate -o jsonpath='{.spec.parentRefs[*].name}' 2>/dev/null || true)
@@ -215,7 +215,7 @@ EOF
 @test "6.4 HTTPRoute rules match the Ingress rules" {
   r=$(k1 get httproute pong-route -n gw-migrate -o json 2>/dev/null | jq -r '[.spec.rules[]|"\(.matches[0].path.value // "/")=\(.backendRefs[0].name):\(.backendRefs[0].port)"]|sort|join(",")' || true)
   echo "rules=$r"
-  check 2 test "$r" = "/=pong-web:80,/api=pong-api:8080"
+  check 1 test "$r" = "/=pong-web:80,/api=pong-api:8080"
 }
 @test "6.5 Gateway is Programmed" {
   s=$(k1 get gateway pong-gateway -n gw-migrate -o json 2>/dev/null | jq -r '.status.conditions[]?|select(.type=="Programmed")|.status' || true)
@@ -226,6 +226,13 @@ EOF
   c=$(k1 get ingress -n gw-migrate --no-headers 2>/dev/null | grep -c '^pong-ing' || true)
   echo "ingress count=$c"
   check 1 test "$c" = "0"
+}
+@test "6.7 curl https://gw.pong.k8s.local reaches pong-web and pong-api" {
+  port=$(k1 get svc pong-gateway-nginx -n gw-migrate -o jsonpath='{.spec.ports[0].nodePort}' 2>/dev/null || true)
+  web=$(curl -sk --max-time 10 https://gw.pong.k8s.local:$port/ 2>/dev/null | grep -m1 '^Server Name:' | tr -d '\r' || true)
+  api=$(curl -sk --max-time 10 https://gw.pong.k8s.local:$port/api 2>/dev/null | grep -m1 '^Server Name:' | tr -d '\r' || true)
+  echo "port=$port /=$web /api=$api"
+  check 2 test "$web" = "Server Name: pong-web" -a "$api" = "Server Name: pong-api"
 }
 
 # ------------------------------------------------------------------ 7 (5 points)
@@ -343,10 +350,9 @@ EOF
   echo "rewrite-target=$r"
   check 1 test "$r" = "/"
 }
-@test "12.3 curl through the ingress controller returns 200" {
-  ip=$(k1 get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalIP")].address}' 2>/dev/null || true)
-  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -H 'Host: pong.example.org' http://$ip:30080/echo || true)
-  echo "node=$ip http_code=$code"
+@test "12.3 curl http://pong.example.org:30080/echo returns 200" {
+  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 http://pong.example.org:30080/echo || true)
+  echo "http_code=$code"
   check 2 test "$code" = "200"
 }
 

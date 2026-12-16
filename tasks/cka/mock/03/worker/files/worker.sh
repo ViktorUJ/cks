@@ -13,12 +13,14 @@ for n in 1 2 3 4 5; do
   fi
 done
 
-# ---------------------------------------------------------------- question 6: host name of the Gateway
-# cluster1 is a single node, so the NodePort of the Gateway is reachable on its IP
+# ---------------------------------------------------------------- questions 6, 12: host names of the Gateway and the Ingress
+# cluster1 is a single node, so the NodePorts of the Gateway and the ingress controller are reachable on its IP
 cluster1_ip=$(awk '$2=="cluster1"{print $1; exit}' /etc/hosts)
-if [ -n "$cluster1_ip" ] && ! grep -q " gw.pong.k8s.local$" /etc/hosts; then
-  echo "$cluster1_ip gw.pong.k8s.local" >> /etc/hosts
-fi
+for name in gw.pong.k8s.local pong.example.org; do
+  if [ -n "$cluster1_ip" ] && ! grep -q " ${name}$" /etc/hosts; then
+    echo "$cluster1_ip $name" >> /etc/hosts
+  fi
+done
 
 # Wait until the API of clusters 1-4 answers.
 # cluster5 is skipped on purpose: its control plane is broken by the exam scenario (question 15).
