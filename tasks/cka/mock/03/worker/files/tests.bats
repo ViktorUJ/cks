@@ -85,12 +85,13 @@ check() {
   echo "shared=$r"
   check 2 test "$r" = "yes"
 }
-@test "2.3 primary container pong-processor is not modified" {
+@test "2.3 sidecar is added, primary container pong-processor is not modified" {
   cmd=$(k1 get deploy pong-processor -n log-stream -o json 2>/dev/null | jq -r '.spec.template.spec.containers[]|select(.name=="pong-processor")|.command|join(" ")' || true)
   img=$(k1 get deploy pong-processor -n log-stream -o json 2>/dev/null | jq -r '.spec.template.spec.containers[]|select(.name=="pong-processor")|.image' || true)
   n=$(k1 get deploy pong-processor -n log-stream -o jsonpath='{.spec.template.spec.containers[*].name}' 2>/dev/null | wc -w || true)
-  echo "containers=$n image=$img command=$cmd"
-  check 1 test "$n" = "1" -a "$img" = "viktoruj/ping_pong:alpine" -a "$cmd" = '/bin/sh -c while true; do echo "$(date) pong processed" >> /var/log/pong-processor.log; sleep 2; done'
+  sc=$(k1 get deploy pong-processor -n log-stream -o json 2>/dev/null | jq '[.spec.template.spec.initContainers[]?|select(.name=="sidecar")]|length' || true)
+  echo "sidecar=$sc containers=$n image=$img command=$cmd"
+  check 1 test "$sc" = "1" -a "$n" = "1" -a "$img" = "viktoruj/ping_pong:alpine" -a "$cmd" = '/bin/sh -c while true; do echo "$(date) pong processed" >> /var/log/pong-processor.log; sleep 2; done'
 }
 @test "2.4 sidecar streams the log of the primary container" {
   ready=$(k1 get deploy pong-processor -n log-stream -o jsonpath='{.status.readyReplicas}' 2>/dev/null || true)
@@ -383,8 +384,8 @@ EOF
   echo "replicas/ready=$r"
   check 2 test "$r" = "3/3"
 }
-@test "14.2 initContainer and container have identical requests" {
-  r=$(k3 get deploy pong-portal -n tight-node -o json 2>/dev/null | jq -r '.spec.template.spec as $s | if ($s.initContainers[0].resources.requests == $s.containers[0].resources.requests and $s.containers[0].resources.requests.cpu != null and $s.containers[0].resources.requests.memory != null) then "yes" else "no" end' || true)
+@test "14.2 initContainer and container have identical new requests" {
+  r=$(k3 get deploy pong-portal -n tight-node -o json 2>/dev/null | jq -r '.spec.template.spec as $s | if ($s.initContainers[0].resources.requests == $s.containers[0].resources.requests and $s.containers[0].resources.requests.cpu != null and $s.containers[0].resources.requests.cpu != "800m" and $s.containers[0].resources.requests.memory != null) then "yes" else "no" end' || true)
   echo "identical=$r"
   check 2 test "$r" = "yes"
 }
@@ -435,10 +436,12 @@ PY
   echo "$r"
   check 2 test "$r" = "ok"
 }
-@test "14.4 limits are not modified" {
+@test "14.4 requests are changed, limits are not modified" {
   r=$(k3 get deploy pong-portal -n tight-node -o json 2>/dev/null | jq -r '[.spec.template.spec.initContainers[0].resources.limits, .spec.template.spec.containers[0].resources.limits] | map("\(.cpu)/\(.memory)") | join(",")' || true)
-  echo "limits=$r"
-  check 1 test "$r" = "2/2Gi,2/2Gi"
+  req=$(k3 get deploy pong-portal -n tight-node -o jsonpath='{.spec.template.spec.containers[0].resources.requests.cpu}' 2>/dev/null || true)
+  echo "limits=$r cpu_request=$req"
+  # the initial request is 800m: untouched limits count only after the requests are changed
+  check 1 test "$r" = "2/2Gi,2/2Gi" -a -n "$req" -a "$req" != "800m"
 }
 
 # ------------------------------------------------------------------ 15 (9 points)
