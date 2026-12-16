@@ -21,6 +21,13 @@ for n in 1 2 3 4 5; do
   fi
 done
 
+# ---------------------------------------------------------------- question 6: host name of the Gateway
+# cluster1 is a single node, so the NodePort of the Gateway is reachable on its IP
+cluster1_ip=$(awk '$2=="cluster1"{print $1; exit}' /etc/hosts)
+if [ -n "$cluster1_ip" ] && ! grep -q " gw.pong.k8s.local$" /etc/hosts; then
+  echo "$cluster1_ip gw.pong.k8s.local" >> /etc/hosts
+fi
+
 # ---------------------------------------------------------------- question 4: CNI options
 mkdir -p $HOME_DIR/cni-options
 curl -fsSL -o $HOME_DIR/cni-options/calico.yaml \
