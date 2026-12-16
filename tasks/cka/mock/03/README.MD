@@ -2,12 +2,13 @@
 
 > **Note:** All scenarios in this set are original authorial lab exercises aligned with the CKA curriculum, using synthetic identifiers and [`viktoruj/ping_pong`](https://github.com/ViktorUJ/cks/tree/master/docker/ping_pong) (`viktoruj/ping_pong:latest` or `viktoruj/ping_pong:alpine`) for workload tasks.
 
-## Cluster topology (4 clusters, 5 VMs total)
+## Cluster topology (5 clusters, 6 VMs total)
 
 - **`cluster1` (`1 CP`, 1 VM):** main single-node control-plane cluster for API, workload, storage, and RBAC tasks (`#1`, `#2`, `#5`, `#6`, `#7`, `#8`, `#9`, `#10`, `#11`, `#12`, `#16`).
 - **`cluster2` (`1 CP + 1 Worker`, 2 VM):** two-node cluster for CNI / Pod CIDR alignment (`#4`) and cross-namespace `NetworkPolicy` selection (`#13`).
-- **`cluster3` (`1 CP`, 1 VM):** resource-constrained single-node cluster for Pod and `initContainer` resource balancing (`#14`), control-plane static Pod repair (`#15`), and `TLSv1.2` + `immutable` ConfigMap verification (`#17`).
+- **`cluster3` (`1 CP`, 1 VM):** resource-constrained single-node cluster for Pod and `initContainer` resource balancing (`#14`) and `TLSv1.2` + `immutable` ConfigMap verification (`#17`).
 - **`cluster4` (`1 CP`, 1 VM):** single-node host for local `.deb` installation via `dpkg`, `cri-docker` service setup, and `sysctl` kernel tuning (`#3`).
+- **`cluster5` (`1 CP`, 1 VM):** single-node cluster with a broken control plane for static Pod repair (`#15`).
 
 ## Deployment
 
@@ -46,7 +47,7 @@ sudo cloud-init status --wait
 source ~/.bashrc
 ```
 
-Work from the workstation. Select the Kubernetes context named in each task; use `ssh <node_name>` from the workstation when a task requires access to a cluster node. Short aliases for the control-plane nodes are prepared: `ssh cluster1`, `ssh cluster2`, `ssh cluster3`, `ssh cluster4`. Check the remaining time with:
+Work from the workstation. Select the Kubernetes context named in each task; use `ssh <node_name>` from the workstation when a task requires access to a cluster node. Short aliases for the control-plane nodes are prepared: `ssh cluster1`, `ssh cluster2`, `ssh cluster3`, `ssh cluster4`, `ssh cluster5`. Check the remaining time with:
 
 ```bash
 time_left
@@ -174,7 +175,7 @@ This includes all available language translations of these pages (e.g. https://k
 |    **10**    | **Restore a Deployment using an existing PersistentVolume**                                                                                                                                                                                                                                                                                                                                                                                                              |
 | :-----------------: | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 |       Cluster       | cluster1 (`kubectl config use-context cluster1-admin@cluster1`)                                                                                                                                                                                                                                                                                                                                                                                                              |
-| Acceptance criteria | - ns `db-recover`: the Deployment was deleted, one `PersistentVolume` remains<br/>- create `PersistentVolumeClaim` `pong-pvc` (`ReadWriteOnce`, `250Mi`) bound to that PV<br/>- use a dedicated `storageClassName` (such as `manual`, or matching the PV) so it does not collide with the default `StorageClass` task<br/>- update `~/pong-store-deploy.yaml` (`viktoruj/ping_pong:alpine`) to mount `pong-pvc (/data)`  and apply it<br/>- Deployment is `Running` and `Ready` |
+| Acceptance criteria | - ns `db-recover`: the Deployment was deleted, one `PersistentVolume` remains<br/>- create `PersistentVolumeClaim` `pong-pvc` (`ReadWriteOnce`, `250Mi`) bound to that PV<br/>- `storageClassName` of the PVC matches the one of the PV; it is only a matching name, no `StorageClass` object has to be created<br/>- update `~/pong-store-deploy.yaml` (`viktoruj/ping_pong:alpine`) to mount `pong-pvc (/data)`  and apply it<br/>- Deployment is `Running` and `Ready`       |
 
 ---
 
@@ -208,7 +209,8 @@ This includes all available language translations of these pages (e.g. https://k
 
 |    **15**    | **Repair control-plane static Pods**                                                                                                                                                                                                                                                                                          |
 | :-----------------: | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-|       Cluster       | cluster3 (`kubectl config use-context cluster3-admin@cluster3`)                                                                                                                                                                                                                                                                   |
+|       Cluster       | cluster5 (`kubectl config use-context cluster5-admin@cluster5`)                                                                                                                                                                                                                                                                   |
+|         Host        | `ssh cluster5` (control-plane node)                                                                                                                                                                                                                                                                                               |
 | Acceptance criteria | - static Pod manifests in `/etc/kubernetes/manifests/` are misconfigured, causing `kubectl` or scheduling failures<br/>- examples: invalid `--etcd-servers` endpoint in `kube-apiserver.yaml`, excessive CPU `requests` in `kube-scheduler.yaml`<br/>- diagnose and repair the manifests<br/>- control plane and Pods operate normally |
 
 ---

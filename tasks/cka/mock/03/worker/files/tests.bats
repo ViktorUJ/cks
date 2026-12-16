@@ -5,6 +5,7 @@ C1="cluster1-admin@cluster1"
 C2="cluster2-admin@cluster2"
 C3="cluster3-admin@cluster3"
 C4="cluster4-admin@cluster4"
+C5="cluster5-admin@cluster5"
 ALL=/var/work/tests/result/all
 OK=/var/work/tests/result/ok
 HOME_DIR=/home/ubuntu
@@ -13,6 +14,7 @@ HOME_DIR=/home/ubuntu
 k1() { kubectl --context $C1 --request-timeout=20s "$@"; }
 k2() { kubectl --context $C2 --request-timeout=20s "$@"; }
 k3() { kubectl --context $C3 --request-timeout=20s "$@"; }
+k5() { kubectl --context $C5 --request-timeout=20s "$@"; }
 # run a script (stdin) on a cluster node over ssh
 rsh() {
   ssh -l ubuntu -i $HOME_DIR/.ssh/id_rsa -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
@@ -441,29 +443,29 @@ PY
 
 # ------------------------------------------------------------------ 15 (9 points)
 @test "15.1 kubectl works again (API server is reachable)" {
-  n=$(k3 get nodes --no-headers 2>/dev/null | grep -cw Ready || true)
+  n=$(k5 get nodes --no-headers 2>/dev/null | grep -cw Ready || true)
   echo "ready nodes=$n"
   check 2 test "$n" -ge 1
 }
 @test "15.2 kube-apiserver uses the correct etcd endpoint and is Ready" {
-  r=$(k3 get pods -n kube-system -l component=kube-apiserver -o json 2>/dev/null | jq -r '.items[0] | "\([.spec.containers[0].command[]|select(startswith("--etcd-servers="))]|first)|\(.status.containerStatuses[0].ready)"' || true)
+  r=$(k5 get pods -n kube-system -l component=kube-apiserver -o json 2>/dev/null | jq -r '.items[0] | "\([.spec.containers[0].command[]|select(startswith("--etcd-servers="))]|first)|\(.status.containerStatuses[0].ready)"' || true)
   echo "apiserver=$r"
   check 3 test "$r" = "--etcd-servers=https://127.0.0.1:2379|true"
 }
 @test "15.3 kube-scheduler is Running and Ready" {
-  r=$(k3 get pods -n kube-system -l component=kube-scheduler -o jsonpath='{.items[0].status.phase}/{.items[0].status.containerStatuses[0].ready}' 2>/dev/null || true)
+  r=$(k5 get pods -n kube-system -l component=kube-scheduler -o jsonpath='{.items[0].status.phase}/{.items[0].status.containerStatuses[0].ready}' 2>/dev/null || true)
   echo "scheduler=$r"
   check 2 test "$r" = "Running/true"
 }
 @test "15.4 kube-scheduler CPU request is reasonable" {
-  v=$(k3 get pods -n kube-system -l component=kube-scheduler -o jsonpath='{.items[0].spec.containers[0].resources.requests.cpu}' 2>/dev/null || true)
+  v=$(k5 get pods -n kube-system -l component=kube-scheduler -o jsonpath='{.items[0].spec.containers[0].resources.requests.cpu}' 2>/dev/null || true)
   m=$(case "$v" in *m) echo "${v%m}";; "") echo 999999;; *) echo "$((v * 1000))";; esac)
   echo "cpu request=$v"
   check 1 test "$m" -le 500
 }
 @test "15.5 all kube-system Pods are Running" {
-  bad=$(k3 get pods -n kube-system --no-headers 2>/dev/null | grep -vc ' Running' || true)
-  total=$(k3 get pods -n kube-system --no-headers 2>/dev/null | wc -l || true)
+  bad=$(k5 get pods -n kube-system --no-headers 2>/dev/null | grep -vc ' Running' || true)
+  total=$(k5 get pods -n kube-system --no-headers 2>/dev/null | wc -l || true)
   echo "total=$total not_running=$bad"
   check 1 test "$total" -ge 1 -a "$bad" = "0"
 }

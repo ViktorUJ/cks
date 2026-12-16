@@ -3,17 +3,17 @@ echo " *** worker pc cka mock-03"
 export KUBECONFIG=/root/.kube/config
 HOME_DIR=/home/ubuntu
 
-# Wait until the API of clusters 1, 2 and 4 answers.
-# cluster3 is skipped on purpose: its control plane is broken by the exam scenario (question 15).
-for ctx in cluster1-admin@cluster1 cluster2-admin@cluster2 cluster4-admin@cluster4; do
+# Wait until the API of clusters 1-4 answers.
+# cluster5 is skipped on purpose: its control plane is broken by the exam scenario (question 15).
+for ctx in cluster1-admin@cluster1 cluster2-admin@cluster2 cluster3-admin@cluster3 cluster4-admin@cluster4; do
   echo "Waiting for $ctx ..."
   until kubectl get nodes --context $ctx >/dev/null 2>&1; do
     sleep 5
   done
 done
 
-# Short host aliases for the control-plane nodes: ssh cluster1 ... ssh cluster4
-for n in 1 2 3 4; do
+# Short host aliases for the control-plane nodes: ssh cluster1 ... ssh cluster5
+for n in 1 2 3 4 5; do
   server=$(kubectl config view --minify --context cluster${n}-admin@cluster${n} -o jsonpath='{.clusters[0].cluster.server}')
   ip=$(echo "$server" | sed -E 's#https?://([^:/]+).*#\1#')
   if [ -n "$ip" ] && ! grep -q " cluster${n}$" /etc/hosts; then

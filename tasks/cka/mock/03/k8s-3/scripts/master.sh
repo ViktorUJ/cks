@@ -18,10 +18,4 @@ kubectl create secret tls static-tls -n pong-tls-static --cert=/tmp/static-tls.c
 rm -f /tmp/static-tls.key /tmp/static-tls.crt
 kubectl -n pong-tls-static rollout status deployment/pong-tls-proxy --timeout=300s
 
-# question 15: break the control plane static Pods (done LAST, the API server stops working)
-# kube-apiserver: wrong etcd endpoint
-sed -i 's#--etcd-servers=https://127.0.0.1:2379#--etcd-servers=https://127.0.0.1:2399#' /etc/kubernetes/manifests/kube-apiserver.yaml
-# kube-scheduler: CPU request that no node can satisfy
-sed -i 's#cpu: 100m#cpu: "16"#' /etc/kubernetes/manifests/kube-scheduler.yaml
-
 echo "*** master node cka mock-03 k8s-3 ready" > /tmp/master_ready
