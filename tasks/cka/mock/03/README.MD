@@ -4,8 +4,8 @@
 
 ## Cluster topology (5 clusters, 6 VMs total)
 
-- **`cluster1` (`1 CP`, 1 VM):** main single-node control-plane cluster for API, workload, storage, and RBAC tasks (`#1`, `#2`, `#5`, `#6`, `#7`, `#8`, `#9`, `#10`, `#11`, `#12`, `#16`).
-- **`cluster2` (`1 CP + 1 Worker`, 2 VM):** two-node cluster for CNI / Pod CIDR alignment (`#4`) and cross-namespace `NetworkPolicy` selection (`#13`).
+- **`cluster1` (`1 CP`, 1 VM):** main single-node control-plane cluster for API, workload, storage, and RBAC tasks (`#1`, `#2`, `#5`, `#6`, `#7`, `#8`, `#9`, `#10`, `#11`, `#12`, `#13`, `#16`).
+- **`cluster2` (`1 CP + 1 Worker`, 2 VM):** two-node cluster for CNI / Pod CIDR alignment (`#4`).
 - **`cluster3` (`1 CP`, 1 VM):** resource-constrained single-node cluster for Pod and `initContainer` resource balancing (`#14`) and `TLSv1.2` + `immutable` ConfigMap verification (`#17`).
 - **`cluster4` (`1 CP`, 1 VM):** single-node host for local `.deb` installation via `dpkg`, `cri-docker` service setup, and `sysctl` kernel tuning (`#3`).
 - **`cluster5` (`1 CP`, 1 VM):** single-node cluster with a broken control plane for static Pod repair (`#15`).
@@ -195,7 +195,7 @@ This includes all available language translations of these pages (e.g. https://k
 
 |    **13**    | **Choose the least-permissive NetworkPolicy**                                                                                                                                                                                                                                                                                                                                                                                                            |
 | :-----------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-|       Cluster       | cluster2 (`kubectl config use-context cluster2-admin@cluster2`)                                                                                                                                                                                                                                                                                                                                                                                              |
+|       Cluster       | cluster1 (`kubectl config use-context cluster1-admin@cluster1`)                                                                                                                                                                                                                                                                                                                                                                                              |
 | Acceptance criteria | - Deployment `ping-front` (ns `front-tier`) must reach Deployment `pong-back` (ns `back-tier`) on TCP port `8080`<br/>- inspect Deployments, namespaces, and candidate YAML files in `~/netpol-candidates/`<br/>- do **not** modify or delete files in `~/netpol-candidates/`<br/>- apply only the least-permissive `NetworkPolicy`, allowing traffic strictly from `ping-front` in `front-tier` to `pong-back` in `back-tier` on port `8080` |
 
 ---

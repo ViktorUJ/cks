@@ -358,12 +358,12 @@ EOF
 
 # ------------------------------------------------------------------ 13 (5 points)
 @test "13.1 only one NetworkPolicy exists in back-tier" {
-  n=$(k2 get netpol -n back-tier --no-headers 2>/dev/null | wc -l || true)
+  n=$(k1 get netpol -n back-tier --no-headers 2>/dev/null | wc -l || true)
   echo "policies=$n"
   check 1 test "$n" = "1"
 }
 @test "13.2 the applied NetworkPolicy is the least permissive candidate" {
-  r=$(k2 get netpol -n back-tier -o json 2>/dev/null | jq -r '
+  r=$(k1 get netpol -n back-tier -o json 2>/dev/null | jq -r '
     .items | map(select(.metadata.name=="allow-ping-front-only"
       and .spec.podSelector.matchLabels.app=="pong-back"
       and ((.spec.policyTypes // ["Ingress"]) | index("Ingress") != null)
@@ -379,7 +379,7 @@ EOF
 }
 @test "13.3 files in netpol-candidates are not modified" {
   r=$(cd $HOME_DIR/netpol-candidates 2>/dev/null && sha256sum -c /var/work/tests/netpol-candidates.sha256 >/dev/null 2>&1 && echo yes || echo no)
-  n=$(k2 get netpol -n back-tier --no-headers 2>/dev/null | wc -l || true)
+  n=$(k1 get netpol -n back-tier --no-headers 2>/dev/null | wc -l || true)
   echo "unchanged=$r policies=$n"
   check 1 test "$r" = "yes" -a "$n" -ge 1
 }

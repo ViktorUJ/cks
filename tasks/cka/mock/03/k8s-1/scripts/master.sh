@@ -46,7 +46,7 @@ helm install cert-manager jetstack/cert-manager \
   --wait --timeout 8m
 
 # question workloads
-for task in 1 2 6 7 8 10 11 12 16; do
+for task in 1 2 6 7 8 10 11 12 13 16; do
   kubectl apply -f ${BASE_URL}/task${task}.yaml
 done
 
