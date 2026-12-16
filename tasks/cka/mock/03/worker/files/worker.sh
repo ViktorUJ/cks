@@ -3,15 +3,7 @@ echo " *** worker pc cka mock-03"
 export KUBECONFIG=/root/.kube/config
 HOME_DIR=/home/ubuntu
 
-# Wait until the API of clusters 1-4 answers.
-# cluster5 is skipped on purpose: its control plane is broken by the exam scenario (question 15).
-for ctx in cluster1-admin@cluster1 cluster2-admin@cluster2 cluster3-admin@cluster3 cluster4-admin@cluster4; do
-  echo "Waiting for $ctx ..."
-  until kubectl get nodes --context $ctx >/dev/null 2>&1; do
-    sleep 5
-  done
-done
-
+# The IPs come from the local kubeconfig, so the names are added before waiting for the APIs.
 # Short host aliases for the control-plane nodes: ssh cluster1 ... ssh cluster5
 for n in 1 2 3 4 5; do
   server=$(kubectl config view --minify --context cluster${n}-admin@cluster${n} -o jsonpath='{.clusters[0].cluster.server}')
@@ -27,6 +19,15 @@ cluster1_ip=$(awk '$2=="cluster1"{print $1; exit}' /etc/hosts)
 if [ -n "$cluster1_ip" ] && ! grep -q " gw.pong.k8s.local$" /etc/hosts; then
   echo "$cluster1_ip gw.pong.k8s.local" >> /etc/hosts
 fi
+
+# Wait until the API of clusters 1-4 answers.
+# cluster5 is skipped on purpose: its control plane is broken by the exam scenario (question 15).
+for ctx in cluster1-admin@cluster1 cluster2-admin@cluster2 cluster3-admin@cluster3 cluster4-admin@cluster4; do
+  echo "Waiting for $ctx ..."
+  until kubectl get nodes --context $ctx >/dev/null 2>&1; do
+    sleep 5
+  done
+done
 
 # ---------------------------------------------------------------- question 4: CNI options
 mkdir -p $HOME_DIR/cni-options
