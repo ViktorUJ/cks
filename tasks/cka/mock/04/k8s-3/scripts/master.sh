@@ -6,6 +6,10 @@ BASE_URL="https://raw.githubusercontent.com/ViktorUJ/cks/refs/heads/AG-157/tasks
 # Untaint the control-plane node: single-node cluster
 kubectl taint nodes $(hostname) node-role.kubernetes.io/control-plane:NoSchedule- || true
 
+# crictl: to check the control-plane containers (etcd, kube-apiserver) on the node
+# (/etc/crictl.yaml is already written by the runtime script)
+apt-get install -y cri-tools
+
 # etcdctl / etcdutl (v3.5: etcdctl snapshot restore is still available)
 ETCD_VER=v3.5.21
 case $(uname -m) in
