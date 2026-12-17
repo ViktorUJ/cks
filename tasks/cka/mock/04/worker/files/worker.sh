@@ -3,7 +3,28 @@ echo " *** worker pc cka mock-04"
 export KUBECONFIG=/root/.kube/config
 HOME_DIR=/home/ubuntu
 
-# Wait until the API servers answer and cluster2 has its 3 nodes (cp-main-01 and 2 workers).
+# The IPs come from the local kubeconfig, so the host names are added before waiting for the APIs.
+# Short host aliases for the control-plane nodes: ssh cluster1 ... ssh cluster5, ssh cp-main-01
+for n in 1 2 3 4 5; do
+  server=$(kubectl config view --minify --context cluster${n}-admin@cluster${n} -o jsonpath='{.clusters[0].cluster.server}')
+  ip=$(echo "$server" | sed -E 's#https?://([^:/]+).*#\1#')
+  if [ -n "$ip" ] && ! grep -q " cluster${n}$" /etc/hosts; then
+    echo "$ip cluster${n}" >> /etc/hosts
+  fi
+  if [ "$n" = "2" ] && [ -n "$ip" ] && ! grep -q " cp-main-01$" /etc/hosts; then
+    echo "$ip cp-main-01" >> /etc/hosts
+  fi
+done
+
+# ---------------------------------------------------------------- question 4: host name of the Gateway
+# cluster1 is a single node, so the NodePort of the Gateway is reachable on its IP
+cluster1_ip=$(awk '$2=="cluster1"{print $1; exit}' /etc/hosts)
+if [ -n "$cluster1_ip" ] && ! grep -q " split.pong.k8s.local$" /etc/hosts; then
+  echo "$cluster1_ip split.pong.k8s.local" >> /etc/hosts
+fi
+
+# Wait until the API servers of clusters 1-4 answer and cluster2 has its 3 nodes (cp-main-01 and 2 workers).
+# cluster5 is skipped on purpose: its kubelet is broken by the exam scenario (question 5).
 for ctx in cluster1-admin@cluster1 cluster2-admin@cluster2 cluster3-admin@cluster3 cluster4-admin@cluster4; do
   echo "Waiting for $ctx ..."
   until kubectl get nodes --context $ctx >/dev/null 2>&1; do
@@ -13,18 +34,6 @@ done
 until [ "$(kubectl get nodes --context cluster2-admin@cluster2 --no-headers 2>/dev/null | wc -l)" -ge 3 ]; do
   echo "Waiting for the nodes of cluster2 ..."
   sleep 5
-done
-
-# Short host aliases for the control-plane nodes: ssh cluster1 ... ssh cluster4, ssh cp-main-01
-for n in 1 2 3 4; do
-  server=$(kubectl config view --minify --context cluster${n}-admin@cluster${n} -o jsonpath='{.clusters[0].cluster.server}')
-  ip=$(echo "$server" | sed -E 's#https?://([^:/]+).*#\1#')
-  if [ -n "$ip" ] && ! grep -q " cluster${n}$" /etc/hosts; then
-    echo "$ip cluster${n}" >> /etc/hosts
-  fi
-  if [ "$n" = "2" ] && [ -n "$ip" ] && ! grep -q " cp-main-01$" /etc/hosts; then
-    echo "$ip cp-main-01" >> /etc/hosts
-  fi
 done
 
 # ---------------------------------------------------------------- question 3: Kustomize application

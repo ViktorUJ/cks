@@ -18,15 +18,6 @@ install /tmp/etcd-${ETCD_VER}-linux-${etcd_arch}/etcdctl /tmp/etcd-${ETCD_VER}-l
 rm -rf /tmp/etcd.tar.gz /tmp/etcd-${ETCD_VER}-linux-${etcd_arch}
 mkdir -p /srv/snapshots
 
-# question 16: nginx proxy with a ConfigMap that allows TLSv1.2 and TLSv1.3
-kubectl apply -f ${BASE_URL}/task16.yaml
-openssl req -x509 -nodes -newkey rsa:2048 -days 365 \
-  -keyout /tmp/shield-tls.key -out /tmp/shield-tls.crt \
-  -subj "/CN=shield.pong.local" -addext "subjectAltName=DNS:shield.pong.local"
-kubectl create secret tls shield-tls -n public-edge --cert=/tmp/shield-tls.crt --key=/tmp/shield-tls.key
-rm -f /tmp/shield-tls.key /tmp/shield-tls.crt
-kubectl -n public-edge rollout status deployment/shield-proxy --timeout=300s
-
 # question 2: the "golden" state is saved when the Pods of namespace golden-state exist,
 # then the Deployment is removed, so the candidate has to restore the snapshot to get it back
 kubectl apply -f ${BASE_URL}/task2.yaml

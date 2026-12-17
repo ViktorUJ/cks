@@ -24,12 +24,20 @@ helm install ngf oci://ghcr.io/nginx/charts/nginx-gateway-fabric \
   --wait --timeout 8m
 
 # question workloads
-for task in 4 9 12 15 17; do
+for task in 4 9 12 15 16 17; do
   kubectl apply -f ${BASE_URL}/task${task}.yaml
 done
 kubectl create namespace pong-prod-kustom   # question 3
 kubectl create namespace durable-logs       # question 8
 kubectl create namespace health-check       # question 14
+
+# question 16: nginx proxy with a ConfigMap that allows TLSv1.2 and TLSv1.3 (the workload comes from task16.yaml)
+openssl req -x509 -nodes -newkey rsa:2048 -days 365 \
+  -keyout /tmp/shield-tls.key -out /tmp/shield-tls.crt \
+  -subj "/CN=shield.pong.local" -addext "subjectAltName=DNS:shield.pong.local"
+kubectl create secret tls shield-tls -n public-edge --cert=/tmp/shield-tls.crt --key=/tmp/shield-tls.key
+rm -f /tmp/shield-tls.key /tmp/shield-tls.crt
+kubectl -n public-edge rollout status deployment/shield-proxy --timeout=300s
 
 # question 15: remember the original UID of the PVC (it must be expanded, not recreated)
 kubectl -n quota-zone annotate pvc pong-disk-pvc cka.mock/original-uid=$(kubectl -n quota-zone get pvc pong-disk-pvc -o jsonpath='{.metadata.uid}')

@@ -14,8 +14,4 @@ kubectl -n kube-system get cm coredns -o yaml | sed 's/kubernetes cluster.local/
 kubectl -n kube-system rollout restart deployment/coredns
 kubectl -n kube-system rollout status deployment/coredns --timeout=300s
 
-# question 5: break the kubelet configuration (done LAST, the node becomes NotReady)
-sed -i 's#/etc/kubernetes/pki/ca.crt#/etc/kubernetes/pki/ca-kubelet.crt#' /var/lib/kubelet/config.yaml
-systemctl restart kubelet
-
 echo "*** master node cka mock-04 k8s-4 ready" > /tmp/master_ready

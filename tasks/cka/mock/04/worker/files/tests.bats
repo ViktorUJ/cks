@@ -5,6 +5,7 @@ C1="cluster1-admin@cluster1"
 C2="cluster2-admin@cluster2"
 C3="cluster3-admin@cluster3"
 C4="cluster4-admin@cluster4"
+C5="cluster5-admin@cluster5"
 ALL=/var/work/tests/result/all
 OK=/var/work/tests/result/ok
 HOME_DIR=/home/ubuntu
@@ -14,6 +15,7 @@ k1() { kubectl --context $C1 --request-timeout=20s "$@"; }
 k2() { kubectl --context $C2 --request-timeout=20s "$@"; }
 k3() { kubectl --context $C3 --request-timeout=20s "$@"; }
 k4() { kubectl --context $C4 --request-timeout=20s "$@"; }
+k5() { kubectl --context $C5 --request-timeout=20s "$@"; }
 # run a script (stdin) on a cluster node over ssh
 rsh() {
   ssh -l ubuntu -i $HOME_DIR/.ssh/id_rsa -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
@@ -140,34 +142,37 @@ EOF
   check 1 test "$p" = "edge-gw" -a "$h" = "split.pong.k8s.local"
 }
 @test "4.2 header X-Canary: always goes to pong-canary-svc:8080 only" {
-  r=$(k1 get httproute pong-split-route -n gw-split -o json 2>/dev/null | jq -r '[.spec.rules[]|select(any(.matches[]?; any(.headers[]?; (.name|ascii_downcase)=="x-canary" and .value=="always")))|[.backendRefs[]|"\(.name):\(.port):\(.weight // 100)"]|join(",")]|join(";")' || true)
+  r=$(k1 get httproute pong-split-route -n gw-split -o json 2>/dev/null | jq -r '[.spec.rules[]|select(any(.matches[]?; any(.headers[]?; (.name|ascii_downcase)=="x-canary" and .value=="always")))|[.backendRefs[]|"\(.name):\(.port)"]|join(",")]|join(";")' || true)
   echo "canary rule=$r"
-  check 2 test "$r" = "pong-canary-svc:8080:100"
+  check 2 test "$r" = "pong-canary-svc:8080"
 }
 @test "4.3 default rule splits traffic 80 percent stable and 20 percent canary" {
-  r=$(k1 get httproute pong-split-route -n gw-split -o json 2>/dev/null | jq -r '[.spec.rules[]|select(any(.matches[]?; any(.headers[]?; true))|not)|[.backendRefs[]|"\(.name):\(.port):\(.weight)"]|sort|join(",")]|join(";")' || true)
-  echo "default rule=$r"
-  check 2 test "$r" = "pong-canary-svc:8080:20,pong-stable-svc:8080:80"
+  r=$(k1 get httproute pong-split-route -n gw-split -o json 2>/dev/null | jq -r '
+    [.spec.rules[]|select(any(.matches[]?; any(.headers[]?; true))|not)|.backendRefs] | first // []
+    | (map(select(.name=="pong-stable-svc" and .port==8080))|first|.weight // 1) as $s
+    | (map(select(.name=="pong-canary-svc" and .port==8080))|first|.weight // 1) as $c
+    | if (length==2 and ($s*20)==($c*80)) then "80/20" else "no" end' || true)
+  echo "default rule ratio=$r"
+  check 2 test "$r" = "80/20"
 }
 @test "4.4 requests with the header X-Canary: always reach the canary" {
-  ip=$(k1 get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalIP")].address}' 2>/dev/null || true)
   np=$(k1 get svc -n gw-split -o jsonpath='{.items[?(@.spec.type=="NodePort")].spec.ports[0].nodePort}' 2>/dev/null || true)
   n=0
   for i in 1 2 3 4 5; do
-    if curl -s --max-time 5 -H 'Host: split.pong.k8s.local' -H 'X-Canary: always' http://$ip:$np/ 2>/dev/null | grep -q 'Server Name: pong-canary'; then n=$((n+1)); fi
+    if curl -s --max-time 5 -H 'X-Canary: always' http://split.pong.k8s.local:$np/ 2>/dev/null | grep -q 'Server Name: pong-canary'; then n=$((n+1)); fi
   done
-  echo "node=$ip nodePort=$np canary answers=$n/5"
+  echo "nodePort=$np canary answers=$n/5"
   check 2 test "$n" = "5"
 }
 
 # ------------------------------------------------------------------ 5 (8 points)
-@test "5.1 node of cluster4 is Ready" {
-  r=$(k4 get nodes --no-headers 2>/dev/null | grep -cw Ready || true)
+@test "5.1 node of cluster5 is Ready" {
+  r=$(k5 get nodes --no-headers 2>/dev/null | grep -cw Ready || true)
   echo "ready nodes=$r"
   check 5 test "$r" = "1"
 }
 @test "5.2 kubelet is active and enabled" {
-  r=$(rsh cluster4 <<'EOF' || true
+  r=$(rsh cluster5 <<'EOF' || true
 a=$(systemctl is-active kubelet 2>/dev/null)
 b=$(systemctl is-enabled kubelet 2>/dev/null)
 echo "$a/$b"
@@ -177,7 +182,7 @@ EOF
   check 2 test "$r" = "active/enabled"
 }
 @test "5.3 clientCAFile in the kubelet config points to an existing file" {
-  r=$(rsh cluster4 <<'EOF' || true
+  r=$(rsh cluster5 <<'EOF' || true
 f=$(sudo grep clientCAFile /var/lib/kubelet/config.yaml | awk '{print $2}')
 test -f "$f" && echo yes || echo "no $f"
 EOF
@@ -304,9 +309,9 @@ EOF
   check 1 test "$e" -ge 1 -a "$r" = "2/2"
 }
 @test "11.4 ping-probe resolves and reaches pong-target-svc" {
-  code=$(k4 exec -n dns-lab ping-probe -- curl -s -o /dev/null -w '%{http_code}' --max-time 10 http://pong-target-svc.dns-lab.svc.cluster.local:8080 2>/dev/null || true)
-  echo "http_code=$code"
-  check 2 test "$code" = "200"
+  r=$(k4 exec -n dns-lab ping-probe -- wget -qO- -T10 http://pong-target-svc.dns-lab.svc.cluster.local:8080 2>/dev/null | grep -m1 '^Server Name:' | tr -d '\r' || true)
+  echo "answer=$r"
+  check 2 test "$r" = "Server Name: pong-target"
 }
 
 # ------------------------------------------------------------------ 12 (6 points)
@@ -411,33 +416,33 @@ EOF
 
 # ------------------------------------------------------------------ 16 (6 points)
 @test "16.1 ConfigMap shield-nginx-conf allows only TLSv1.3" {
-  r=$(k3 get cm shield-nginx-conf -n public-edge -o jsonpath='{.data.nginx\.conf}' 2>/dev/null | grep -E '^[[:space:]]*ssl_protocols' | tr -s ' ' | sed -e 's/^ //' -e 's/;$//' || true)
+  r=$(k1 get cm shield-nginx-conf -n public-edge -o jsonpath='{.data.nginx\.conf}' 2>/dev/null | grep -E '^[[:space:]]*ssl_protocols' | tr -s ' ' | sed -e 's/^ //' -e 's/;$//' || true)
   echo "directive=$r"
   check 2 test "$r" = "ssl_protocols TLSv1.3"
 }
 @test "16.2 shield-proxy runs with the updated configuration" {
-  ready=$(k3 get deploy shield-proxy -n public-edge -o jsonpath='{.status.readyReplicas}' 2>/dev/null || true)
-  conf=$(k3 exec deploy/shield-proxy -n public-edge -- grep -E 'ssl_protocols' /etc/nginx/nginx.conf 2>/dev/null | tr -s ' ' | sed -e 's/^ //' -e 's/;$//' || true)
+  ready=$(k1 get deploy shield-proxy -n public-edge -o jsonpath='{.status.readyReplicas}' 2>/dev/null || true)
+  conf=$(k1 exec deploy/shield-proxy -n public-edge -- grep -E 'ssl_protocols' /etc/nginx/nginx.conf 2>/dev/null | tr -s ' ' | sed -e 's/^ //' -e 's/;$//' || true)
   echo "ready=$ready running config=$conf"
   check 1 test "$ready" = "1" -a "$conf" = "ssl_protocols TLSv1.3"
 }
 @test "16.3 TLSv1.2 handshake to the Service fails" {
-  ip=$(k3 get svc shield-svc -n public-edge -o jsonpath='{.spec.clusterIP}' 2>/dev/null || true)
-  r=$(rsh cluster3 <<EOF || true
+  ip=$(k1 get svc shield-svc -n public-edge -o jsonpath='{.spec.clusterIP}' 2>/dev/null || true)
+  r=$(rsh cluster1 <<EOF || true
 curl -sk --tls-max 1.2 --max-time 10 -o /dev/null -w '%{http_code}' https://$ip
 EOF
 )
-  conf=$(k3 get cm shield-nginx-conf -n public-edge -o jsonpath='{.data.nginx\.conf}' 2>/dev/null | grep -c 'ssl_protocols TLSv1.3;' || true)
+  conf=$(k1 get cm shield-nginx-conf -n public-edge -o jsonpath='{.data.nginx\.conf}' 2>/dev/null | grep -c 'ssl_protocols TLSv1.3;' || true)
   echo "http_code=$r tls13_only_config=$conf"
   check 1 test "$r" = "000" -a "$conf" -ge 1
 }
 @test "16.4 TLSv1.3 handshake to the Service works" {
-  ip=$(k3 get svc shield-svc -n public-edge -o jsonpath='{.spec.clusterIP}' 2>/dev/null || true)
-  r=$(rsh cluster3 <<EOF || true
+  ip=$(k1 get svc shield-svc -n public-edge -o jsonpath='{.spec.clusterIP}' 2>/dev/null || true)
+  r=$(rsh cluster1 <<EOF || true
 curl -sk --tlsv1.3 --max-time 10 -o /dev/null -w '%{http_code}' https://$ip
 EOF
 )
-  conf=$(k3 get cm shield-nginx-conf -n public-edge -o jsonpath='{.data.nginx\.conf}' 2>/dev/null | grep -c 'ssl_protocols TLSv1.3;' || true)
+  conf=$(k1 get cm shield-nginx-conf -n public-edge -o jsonpath='{.data.nginx\.conf}' 2>/dev/null | grep -c 'ssl_protocols TLSv1.3;' || true)
   echo "http_code=$r tls13_only_config=$conf"
   check 2 test "$r" = "200" -a "$conf" -ge 1
 }
