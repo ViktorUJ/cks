@@ -326,7 +326,7 @@ EOF
 @test "12.3 NetworkPolicy allow-order-ingress allows only TCP 8080" {
   r=$(k1 get netpol allow-order-ingress -n order-flow -o json 2>/dev/null | jq -r '[.spec.ingress[].ports[]|"\(.protocol // "TCP"):\(.port)"]|join(",")' || true)
   echo "ports=$r"
-  check 2 test "$r" = "TCP:8080"
+  check 1 test "$r" = "TCP:8080"
 }
 @test "12.4 selectors of the NetworkPolicy are not widened" {
   r=$(k1 get netpol allow-order-ingress -n order-flow -o json 2>/dev/null | jq -r '
@@ -335,8 +335,16 @@ EOF
       and .spec.ingress[0].from[0].namespaceSelector.matchLabels["kubernetes.io/metadata.name"]=="order-clients"
       and .spec.ingress[0].from[0].podSelector.matchLabels.role=="client"
       and .spec.ingress[0].ports[0].port==8080) then "yes" else "no" end' || true)
-  echo "unchanged selectors and port 8080=$r"
+  d=$(k1 get netpol default-deny-ingress -n order-flow -o json 2>/dev/null | jq -r 'if (.spec.podSelector=={} and .spec.policyTypes==["Ingress"] and (.spec.ingress|length)==0) then "yes" else "no" end' || true)
+  echo "unchanged selectors and port 8080=$r, default-deny intact=$d"
+  [ "$d" = "yes" ] || r=no
   check 1 test "$r" = "yes"
+}
+@test "12.5 client reaches the Service, intruder is blocked by the policy" {
+  c=$(k1 -n order-clients exec client -- curl --silent --max-time 5 pong-orders-svc.order-flow 2>/dev/null | grep -c "Server Name: pong-orders" || true)
+  i=$(k1 -n order-clients exec intruder -- curl --silent --max-time 5 pong-orders-svc.order-flow 2>/dev/null | grep -c "Server Name" || true)
+  echo "client ok=$c, intruder answers=$i"
+  check 1 test "$c" = "1" -a "$i" = "0"
 }
 
 # ------------------------------------------------------------------ 13 (5 points)

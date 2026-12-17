@@ -47,6 +47,16 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
+  name: default-deny-ingress
+  namespace: order-flow
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
   name: allow-order-ingress
   namespace: order-flow
 spec:
@@ -77,5 +87,19 @@ metadata:
 spec:
   containers:
   - name: client
+    image: viktoruj/ping_pong:alpine
+    command: ["/bin/sh", "-c", "sleep infinity"]
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: intruder
+  namespace: order-clients
+  labels:
+    role: intruder
+spec:
+  containers:
+  - name: intruder
     image: viktoruj/ping_pong:alpine
     command: ["/bin/sh", "-c", "sleep infinity"]
