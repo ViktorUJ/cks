@@ -27,12 +27,12 @@ Reinforce the material from the course chapters:
 In this lab we assemble applications out of several containers and look at how they share
 data and how images are built. Every object serves its own purpose:
 
-| Object | What it is | Why it is in this lab |
-|--------|---------|-------------------|
-| **Pod `multi-pod`** | a Pod with two containers | learn to describe several containers with different images and env (chapter 22) |
-| **Pod `logger`** | an application + a sidecar logger | practice the sidecar pattern: exchanging data through a shared `emptyDir` (chapter 22) |
-| **Pod `redis-storage`** | a Pod with an ephemeral volume | mount an `emptyDir` with a `sizeLimit` (chapter 24) |
-| **Image `ckad:0.0.1`** | an image built with podman | build an image from a Dockerfile and export it to an OCI archive (chapter 23) |
+| Object                          | What it is                        | Why it is in this lab                                                                    |
+| ------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------- |
+| **Pod `multi-pod`**     | a Pod with two containers         | learn to describe several containers with different images and env (chapter 22)          |
+| **Pod `logger`**        | an application + a sidecar logger | practice the sidecar pattern: exchanging data through a shared `emptyDir` (chapter 22) |
+| **Pod `redis-storage`** | a Pod with an ephemeral volume    | mount an `emptyDir` with a `sizeLimit` (chapter 24)                                  |
+| **Image `ckad:0.0.1`**  | an image built with podman        | build an image from a Dockerfile and export it to an OCI archive (chapter 23)            |
 
 The final picture of what will be deployed:
 
@@ -65,11 +65,11 @@ flowchart TB
 
 The environment is deployed in AWS (`eu-central-1`) via Terragrunt and consists of:
 
-| Component  | Description                                                  |
-|------------|--------------------------------------------------------------|
-| `vpc`      | VPC `10.10.0.0/16` with public subnets                         |
-| `ssh-keys` | SSH keys for node access                                       |
-| `k8s-1`    | Kubernetes `1.35.2` (kubeadm), Calico CNI, metrics-server, single-node |
+| Component    | Description                                                                                                                             |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `vpc`      | VPC `10.10.0.0/16` with public subnets                                                                                                |
+| `ssh-keys` | SSH keys for node access                                                                                                                |
+| `k8s-1`    | Kubernetes `1.35.2` (kubeadm), Calico CNI, metrics-server, single-node                                                                |
 | `worker`   | Work machine with `kubectl` and `check_result`; on start it installs `podman` and creates `/var/work/107/Dockerfile` for task 4 |
 
 Instances: `t3.medium` (master), Ubuntu `22.04`. The cluster is single-node — the master is
@@ -94,25 +94,33 @@ check_result    # check your solution
 ## Tasks
 
 ---
-|        **1**        | **Create a Pod with two containers**                         |
-| :-----------------: | :----------------------------------------------------------- |
-| What to do          | Create the Pod `multi-pod` out of two containers: `alpha` (image `viktoruj/ping_pong:latest`, environment variable `name=alpha`) and `beta` (image `viktoruj/ping_pong:alpine`, environment variable `name=beta`). Both containers share the network and the Pod IP, so they cannot use the same ports: `ping_pong` listens on `8080` (`SRV_PORT`) and `9090` (metrics, `METRIC_PORT`) by default. Give `beta` different ports (for example `8081` and `9091`). |
-| Acceptance criteria | - Pod `multi-pod`;<br/>- container `alpha`: image `viktoruj/ping_pong:latest`, env `name=alpha`;<br/>- container `beta`: image `viktoruj/ping_pong:alpine`, env `name=beta`, own ports `SRV_PORT` and `METRIC_PORT` (different from `alpha`);<br/>- both containers are `Ready`. |
+
+|     **1**     | **Create a Pod with two containers**                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| :-----------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|     What to do     | Create the Pod `multi-pod` out of two containers: `alpha` (image `viktoruj/ping_pong:latest`, environment variable `name=alpha`) and `beta` (image `viktoruj/ping_pong:alpine`, environment variable `name=beta`). Both containers share the network and the Pod IP, so they cannot use the same ports: `ping_pong` listens on `8080` (`SRV_PORT`) and `9090` (metrics, `METRIC_PORT`) by default. Give `beta` different ports (for example `8081` and `9091`). |
+| Acceptance criteria | - Pod `multi-pod`;- container `alpha`: image `viktoruj/ping_pong:latest`, env `name=alpha`;- container `beta`: image `viktoruj/ping_pong:alpine`, env `name=beta`, own ports `SRV_PORT` and `METRIC_PORT` (different from `alpha`);- both containers are `Ready`.                                                                                                                                                                                                       |
+
 ---
-|        **2**        | **Collect logs with a sidecar container**                     |
-| :-----------------: | :----------------------------------------------------------- |
-| What to do          | Create the Pod `logger` out of two containers with a shared volume `logs` of type `emptyDir` mounted into both containers. The first container writes logs to a file on that volume, the second one (the sidecar) reads the same file and prints it to stdout (`tail -F`) — the classic log-collection pattern. |
-| Acceptance criteria | - Pod `logger` (≥ 2 containers);<br/>- shared volume `logs` of type `emptyDir`, mounted into both containers. |
+
+|     **2**     | **Collect logs with a sidecar container**                                                                                                                                                                                                                                                                          |
+| :-----------------: | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|     What to do     | Create the Pod `logger` out of two containers with a shared volume `logs` of type `emptyDir` mounted into both containers. The first container writes logs to a file on that volume, the second one (the sidecar) reads the same file and prints it to stdout (`tail -F`) — the classic log-collection pattern. |
+| Acceptance criteria | - Pod `logger` (≥ 2 containers);- shared volume `logs` of type `emptyDir`, mounted into both containers.                                                                                                                                                                                                          |
+
 ---
-|        **3**        | **Mount an ephemeral volume**                                |
-| :-----------------: | :----------------------------------------------------------- |
-| What to do          | Create the Pod `redis-storage` (image `redis:alpine`) with a volume `data` of type `emptyDir` and the limit `sizeLimit: 500Mi`, mounted into the container at the path `/data/redis`. Such a volume lives exactly as long as the Pod does. |
-| Acceptance criteria | - Pod `redis-storage`, image `redis:alpine`;<br/>- volume `data` of type `emptyDir`, `sizeLimit: 500Mi`, mountPath `/data/redis`. |
+
+|     **3**     | **Mount an ephemeral volume**                                                                                                                                                                                                                    |
+| :-----------------: | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|     What to do     | Create the Pod `redis-storage` (image `redis:alpine`) with a volume `data` of type `emptyDir` and the limit `sizeLimit: 500Mi`, mounted into the container at the path `/data/redis`. Such a volume lives exactly as long as the Pod does. |
+| Acceptance criteria | - Pod `redis-storage`, image `redis:alpine`;- volume `data` of type `emptyDir`, `sizeLimit: 500Mi`, mountPath `/data/redis`.                                                                                                               |
+
 ---
-|        **4**        | **Build an image and export it to an OCI archive**            |
-| :-----------------: | :----------------------------------------------------------- |
-| What to do          | On the work machine, use `podman` to build the image `ckad:0.0.1` from the ready-made Dockerfile `/var/work/107/Dockerfile` and export it in the oci-archive format to the file `/var/work/107/ckad.tar` (`podman save --format oci-archive`). |
-| Acceptance criteria | - image `ckad:0.0.1` is built from `/var/work/107/Dockerfile`;<br/>- exported to the oci-archive `/var/work/107/ckad.tar`. |
+
+|     **4**     | **Build an image and export it to an OCI archive**                                                                                                                                                                                                 |
+| :-----------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|     What to do     | On the work machine, use `podman` to build the image `ckad:0.0.1` from the ready-made Dockerfile `/var/work/107/Dockerfile` and export it in the oci-archive format to the file `/var/work/107/ckad.tar` (`podman save --format oci-archive`). |
+| Acceptance criteria | - image `ckad:0.0.1` is built from `/var/work/107/Dockerfile`;- exported to the oci-archive `/var/work/107/ckad.tar`.                                                                                                                              |
+
 ---
 
 ## Checking the Result
