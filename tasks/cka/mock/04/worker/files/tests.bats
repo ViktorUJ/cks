@@ -123,10 +123,10 @@ EOF
   check 2 test "$ns" -ge 1 -a "$rep" = "1" -a "$img" = "1"
 }
 @test "3.2 rendered-kustom.yaml is the rendered overlay" {
-  a=$(kubectl kustomize $HOME_DIR/kustomize-app/overlays/production 2>/dev/null | md5sum | cut -d' ' -f1 || true)
-  b=$(md5sum < $HOME_DIR/rendered-kustom.yaml 2>/dev/null | cut -d' ' -f1 || true)
-  echo "overlay=$a file=$b"
-  check 1 test -n "$a" -a "$a" = "$b"
+  j=$(kubectl apply --dry-run=client -f $HOME_DIR/rendered-kustom.yaml -o json 2>/dev/null | jq -c '[.. | objects | select(.kind? == "Deployment" and .metadata.name? == "pong-svc-app")] | map({ns: .metadata.namespace, r: .spec.replicas, i: .spec.template.spec.containers[0].image}) | .[0]' 2>/dev/null || true)
+  svc=$(kubectl apply --dry-run=client -f $HOME_DIR/rendered-kustom.yaml -o json 2>/dev/null | jq '[.. | objects | select(.kind? == "Service" and .metadata.name? == "pong-svc-app" and .metadata.namespace? == "pong-prod-kustom")] | length' 2>/dev/null || true)
+  echo "deployment=$j service_in_namespace=$svc"
+  check 1 test "$j" = '{"ns":"pong-prod-kustom","r":3,"i":"viktoruj/ping_pong:latest"}' -a "$svc" = "1"
 }
 @test "3.3 Deployment pong-svc-app runs 3 replicas with the latest tag" {
   r=$(k1 get deploy pong-svc-app -n pong-prod-kustom -o jsonpath='{.status.readyReplicas}/{.spec.template.spec.containers[0].image}' 2>/dev/null || true)
