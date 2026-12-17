@@ -397,17 +397,20 @@ EOF
 }
 
 # ------------------------------------------------------------------ 15 (5 points)
-@test "15.1 PVC pong-disk-pvc requests 300Mi" {
-  r=$(k1 get pvc pong-disk-pvc -n quota-zone -o jsonpath='{.spec.resources.requests.storage}' 2>/dev/null || true)
-  echo "request=$r"
-  check 2 test "$r" = "300Mi"
+@test "15.1 PVC pong-data-pvc requests 300Mi and is Bound" {
+  r=$(k1 get pvc pong-data-pvc -n quota-zone -o jsonpath='{.spec.resources.requests.storage}/{.status.phase}' 2>/dev/null || true)
+  q=$(k1 get quota zone-quota -n quota-zone -o jsonpath='{.spec.hard.requests\.storage}' 2>/dev/null || true)
+  echo "request/phase=$r quota=$q"
+  check 2 test "$r" = "300Mi/Bound" -a "$q" = "400Mi"
 }
-@test "15.2 PVC pong-disk-pvc was expanded, not recreated" {
-  r=$(k1 get pvc pong-disk-pvc -n quota-zone -o jsonpath='{.spec.resources.requests.storage}' 2>/dev/null || true)
+@test "15.2 the PVC in use and the quota are not changed, the unused PVC is deleted" {
   uid=$(k1 get pvc pong-disk-pvc -n quota-zone -o jsonpath='{.metadata.uid}' 2>/dev/null || true)
   orig=$(k1 get pvc pong-disk-pvc -n quota-zone -o jsonpath='{.metadata.annotations.cka\.mock/original-uid}' 2>/dev/null || true)
-  echo "request=$r uid=$uid original=$orig"
-  check 1 test "$r" = "300Mi" -a -n "$uid" -a "$uid" = "$orig"
+  q=$(k1 get quota zone-quota -n quota-zone -o jsonpath='{.spec.hard.requests\.storage}' 2>/dev/null || true)
+  old=$(k1 get pvc old-report-pvc -n quota-zone --no-headers 2>/dev/null | wc -l || true)
+  d=$(k1 get pvc pong-data-pvc -n quota-zone --no-headers 2>/dev/null | wc -l || true)
+  echo "pong-disk uid same=$([ -n "$uid" ] && [ "$uid" = "$orig" ] && echo yes || echo no) quota=$q old-report-pvc=$old pong-data-pvc=$d"
+  check 1 test -n "$uid" -a "$uid" = "$orig" -a "$q" = "400Mi" -a "$old" = "0" -a "$d" = "1"
 }
 @test "15.3 pong-worker has requests and limits for CPU and memory" {
   r=$(k1 get deploy pong-worker -n quota-zone -o json 2>/dev/null | jq -r '[.spec.template.spec.containers[]|(.resources.requests.cpu and .resources.requests.memory and .resources.limits.cpu and .resources.limits.memory)]|all' || true)
