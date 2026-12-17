@@ -96,8 +96,8 @@ check_result    # проверить решение
 ---
 |        **1**        | **Создать Pod с двумя контейнерами**                         |
 | :-----------------: | :----------------------------------------------------------- |
-| Что делаем          | Создайте Pod `multi-pod` из двух контейнеров: `alpha` (образ `viktoruj/ping_pong:latest`, переменная окружения `name=alpha`) и `beta` (образ `viktoruj/ping_pong:alpine`, переменная окружения `name=beta`). Оба контейнера делят сеть и IP Pod. |
-| Критерии приёмки    | - Pod `multi-pod`;<br/>- контейнер `alpha`: образ `viktoruj/ping_pong:latest`, env `name=alpha`;<br/>- контейнер `beta`: образ `viktoruj/ping_pong:alpine`, env `name=beta`. |
+| Что делаем          | Создайте Pod `multi-pod` из двух контейнеров: `alpha` (образ `viktoruj/ping_pong:latest`, переменная окружения `name=alpha`) и `beta` (образ `viktoruj/ping_pong:alpine`, переменная окружения `name=beta`). Оба контейнера делят сеть и IP Pod, поэтому порты не могут совпадать: `ping_pong` по умолчанию слушает `8080` (`SRV_PORT`) и `9090` (метрики, `METRIC_PORT`). Задайте для `beta` другие порты (например, `8081` и `9091`). |
+| Критерии приёмки    | - Pod `multi-pod`;<br/>- контейнер `alpha`: образ `viktoruj/ping_pong:latest`, env `name=alpha`;<br/>- контейнер `beta`: образ `viktoruj/ping_pong:alpine`, env `name=beta`, свои порты `SRV_PORT` и `METRIC_PORT` (отличаются от `alpha`);<br/>- оба контейнера `Ready`. |
 ---
 |        **2**        | **Собрать логи sidecar-контейнером**                         |
 | :-----------------: | :----------------------------------------------------------- |

@@ -85,6 +85,7 @@ variable "k8s_worker" {
     runtime_script     = string
     task_script_url    = string # url for run additional script
     node_labels        = string
+    set_hostname       = optional(bool, false) # true: the OS hostname (and the node name) = the key of the map
     ssh = object({
       private_key = string
       pub_key     = string

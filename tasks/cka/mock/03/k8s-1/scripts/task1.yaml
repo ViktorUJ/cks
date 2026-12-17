@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: edge-gw
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ping-gateway
+  namespace: edge-gw
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ping-gateway
+  template:
+    metadata:
+      labels:
+        app: ping-gateway
+    spec:
+      containers:
+      - name: ping-gateway
+        image: viktoruj/ping_pong:alpine
+        env:
+        - name: SRV_PORT
+          value: "80"
+        - name: SERVER_NAME
+          value: ping-gateway
