@@ -21,6 +21,10 @@ spec:
     env:
     - name: name
       value: beta
+    - name: SRV_PORT
+      value: "8081"
+    - name: METRIC_PORT
+      value: "9091"
 ```
 
 ## 課題 2。sidecar ロガー：共有の emptyDir、2 つ目のコンテナがログを収集する

@@ -21,6 +21,10 @@ spec:
     env:
     - name: name
       value: beta
+    - name: SRV_PORT
+      value: "8081"
+    - name: METRIC_PORT
+      value: "9091"
 ```
 
 ## 任務 2。Sidecar 日誌收集器:共用 emptyDir,第二個容器收集日誌

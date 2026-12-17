@@ -97,8 +97,8 @@ check_result    # Lösung prüfen
 ---
 |        **1**        | **Einen Pod mit zwei Containern erstellen**                   |
 | :-----------------: | :----------------------------------------------------------- |
-| Was wir tun         | Erstelle den Pod `multi-pod` aus zwei Containern: `alpha` (Image `viktoruj/ping_pong:latest`, Umgebungsvariable `name=alpha`) und `beta` (Image `viktoruj/ping_pong:alpine`, Umgebungsvariable `name=beta`). Beide Container teilen sich Netzwerk und Pod-IP. |
-| Abnahmekriterien    | - Pod `multi-pod`;<br/>- Container `alpha`: Image `viktoruj/ping_pong:latest`, env `name=alpha`;<br/>- Container `beta`: Image `viktoruj/ping_pong:alpine`, env `name=beta`. |
+| Was wir tun         | Erstelle den Pod `multi-pod` aus zwei Containern: `alpha` (Image `viktoruj/ping_pong:latest`, Umgebungsvariable `name=alpha`) und `beta` (Image `viktoruj/ping_pong:alpine`, Umgebungsvariable `name=beta`). Beide Container teilen sich Netzwerk und Pod-IP, deshalb dürfen die Ports nicht übereinstimmen: `ping_pong` lauscht standardmäßig auf `8080` (`SRV_PORT`) und `9090` (Metriken, `METRIC_PORT`). Gib `beta` andere Ports (zum Beispiel `8081` und `9091`). |
+| Abnahmekriterien    | - Pod `multi-pod`;<br/>- Container `alpha`: Image `viktoruj/ping_pong:latest`, env `name=alpha`;<br/>- Container `beta`: Image `viktoruj/ping_pong:alpine`, env `name=beta`, eigene Ports `SRV_PORT` und `METRIC_PORT` (anders als bei `alpha`);<br/>- beide Container sind `Ready`. |
 ---
 |        **2**        | **Logs mit einem Sidecar-Container sammeln**                  |
 | :-----------------: | :----------------------------------------------------------- |

@@ -96,8 +96,8 @@ check_result    # check your solution
 ---
 |        **1**        | **Create a Pod with two containers**                         |
 | :-----------------: | :----------------------------------------------------------- |
-| What to do          | Create the Pod `multi-pod` out of two containers: `alpha` (image `viktoruj/ping_pong:latest`, environment variable `name=alpha`) and `beta` (image `viktoruj/ping_pong:alpine`, environment variable `name=beta`). Both containers share the network and the Pod IP. |
-| Acceptance criteria | - Pod `multi-pod`;<br/>- container `alpha`: image `viktoruj/ping_pong:latest`, env `name=alpha`;<br/>- container `beta`: image `viktoruj/ping_pong:alpine`, env `name=beta`. |
+| What to do          | Create the Pod `multi-pod` out of two containers: `alpha` (image `viktoruj/ping_pong:latest`, environment variable `name=alpha`) and `beta` (image `viktoruj/ping_pong:alpine`, environment variable `name=beta`). Both containers share the network and the Pod IP, so they cannot use the same ports: `ping_pong` listens on `8080` (`SRV_PORT`) and `9090` (metrics, `METRIC_PORT`) by default. Give `beta` different ports (for example `8081` and `9091`). |
+| Acceptance criteria | - Pod `multi-pod`;<br/>- container `alpha`: image `viktoruj/ping_pong:latest`, env `name=alpha`;<br/>- container `beta`: image `viktoruj/ping_pong:alpine`, env `name=beta`, own ports `SRV_PORT` and `METRIC_PORT` (different from `alpha`);<br/>- both containers are `Ready`. |
 ---
 |        **2**        | **Collect logs with a sidecar container**                     |
 | :-----------------: | :----------------------------------------------------------- |

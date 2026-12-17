@@ -96,8 +96,8 @@ check_result    # ამოხსნის შემოწმება
 ---
 |        **1**        | **შექმენით Pod ორი კონტეინერით**                             |
 | :-----------------: | :----------------------------------------------------------- |
-| რას ვაკეთებთ        | შექმენით Pod `multi-pod` ორი კონტეინერისგან: `alpha` (image `viktoruj/ping_pong:latest`, გარემოს ცვლადი `name=alpha`) და `beta` (image `viktoruj/ping_pong:alpine`, გარემოს ცვლადი `name=beta`). ორივე კონტეინერი იზიარებს ქსელს და Pod-ის IP-ს. |
-| მიღების კრიტერიუმები | - Pod `multi-pod`;<br/>- კონტეინერი `alpha`: image `viktoruj/ping_pong:latest`, env `name=alpha`;<br/>- კონტეინერი `beta`: image `viktoruj/ping_pong:alpine`, env `name=beta`. |
+| რას ვაკეთებთ        | შექმენით Pod `multi-pod` ორი კონტეინერისგან: `alpha` (image `viktoruj/ping_pong:latest`, გარემოს ცვლადი `name=alpha`) და `beta` (image `viktoruj/ping_pong:alpine`, გარემოს ცვლადი `name=beta`). ორივე კონტეინერი იზიარებს ქსელს და Pod-ის IP-ს, ამიტომ პორტები არ უნდა ემთხვეოდეს: `ping_pong` ნაგულისხმევად უსმენს `8080`-ს (`SRV_PORT`) და `9090`-ს (მეტრიკები, `METRIC_PORT`). `beta`-ს მიეცით სხვა პორტები (მაგალითად, `8081` და `9091`). |
+| მიღების კრიტერიუმები | - Pod `multi-pod`;<br/>- კონტეინერი `alpha`: image `viktoruj/ping_pong:latest`, env `name=alpha`;<br/>- კონტეინერი `beta`: image `viktoruj/ping_pong:alpine`, env `name=beta`, საკუთარი პორტები `SRV_PORT` და `METRIC_PORT` (განსხვავდება `alpha`-სგან);<br/>- ორივე კონტეინერი `Ready`-ა. |
 ---
 |        **2**        | **შეაგროვეთ ლოგები sidecar-კონტეინერით**                     |
 | :-----------------: | :----------------------------------------------------------- |
