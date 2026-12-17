@@ -30,7 +30,7 @@ metadata:
   name: pong-disk-pv
 spec:
   capacity:
-    storage: 1Gi
+    storage: 100Mi
   accessModes:
   - ReadWriteOnce
   persistentVolumeReclaimPolicy: Retain
