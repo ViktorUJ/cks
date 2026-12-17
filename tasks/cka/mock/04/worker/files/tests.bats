@@ -281,14 +281,12 @@ EOF
   echo "unschedulable=$u workload pods=$n"
   check 1 test "$u" = "true" -a "$n" = "0"
 }
-@test "10.3 ready-node-count.txt contains the number of Ready nodes without NoSchedule taint" {
-  live=$(k2 get nodes -o json 2>/dev/null | jq '[.items[]|select(any(.status.conditions[]; .type=="Ready" and .status=="True"))|select([.spec.taints[]?|select(.effect=="NoSchedule")]|length==0)]|length' || true)
-  special=$(k2 get node worker-special-01 -o json 2>/dev/null | jq '[.spec.taints[]?|select(.key=="ACCESS_LEVEL")]|length' || true)
+@test "10.3 ready-node-count.txt contains the number of Ready nodes that are not cordoned" {
+  u=$(k2 get node worker-maint-02 -o jsonpath='{.spec.unschedulable}' 2>/dev/null || true)
+  live=$(k2 get nodes -o json 2>/dev/null | jq '[.items[]|select(any(.status.conditions[]; .type=="Ready" and .status=="True"))|select(.spec.unschedulable!=true)]|length' || true)
   c=$(tr -d '[:space:]' < $HOME_DIR/ready-node-count.txt 2>/dev/null || true)
-  alt=$live
-  if [ "$special" = "1" ]; then alt=$((live + 1)); fi
-  echo "live=$live special_tainted=$special file=$c"
-  check 2 test -n "$c" -a "$c" -ge 0 -a \( "$c" = "$live" -o "$c" = "$alt" \)
+  echo "unschedulable=$u live=$live file=$c"
+  check 2 test "$u" = "true" -a "$live" = "2" -a "$c" = "2"
 }
 
 # ------------------------------------------------------------------ 11 (7 points)

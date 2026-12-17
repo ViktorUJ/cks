@@ -164,10 +164,10 @@ This includes all available language translations of these pages (e.g. https://k
 | Acceptance criteria | - ns `cpu-audit` has several Pods. Look only at the Pods with the label `tier=compute-heavy`<br/>- find the Pod that uses the most CPU (use `kubectl top pod --sort-by=cpu`)<br/>- write only the name of this Pod to the file `~/highest-cpu-pod.txt`: no headers and no extra spaces |
 ---
 
-|        **10**       | **Drain a node and count Ready schedulable nodes**                                                                                                                                                                                |
+|        **10**       | **Drain a node and count Ready nodes**                                                                                                                                                                                |
 | :-----------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 |       Cluster       | cluster2 (`kubectl config use-context cluster2-admin@cluster2`)                                                                                                                                                                   |
-| Acceptance criteria | - drain the node `worker-maint-02` (`--ignore-daemonsets --delete-emptydir-data`)<br/>- count the nodes that are `Ready` **and** have no taint with the effect `NoSchedule` (look at `kubectl describe nodes`). The number depends on what you already did in other questions<br/>- write only this number to the file `~/ready-node-count.txt` |
+| Acceptance criteria | - drain the node `worker-maint-02` (`--ignore-daemonsets --delete-emptydir-data`)<br/>- after the drain, count the nodes that are `Ready` **and** not `SchedulingDisabled` (look at `kubectl get nodes`)<br/>- write only this number to the file `~/ready-node-count.txt` |
 ---
 
 |        **11**       | **Repair DNS resolution (CoreDNS / kube-dns)**                                                                                                                                                                                                                                                                                                                               |
