@@ -101,11 +101,11 @@ A scan of infrastructure as code (IaC) finds the wrong setting before the change
 Documentation: [Cloud Native Security Whitepaper](https://github.com/cncf/tag-security/blob/main/community/resources/security-whitepaper/v2/cloud-native-security-whitepaper.md).
 </details>
 
-### 6. **A container process runs as root (UID 0), and the Pod does not use user namespaces. The attacker escapes from this container to the node. Which user is the process on the node?**
+### 6. **A container process runs as root (UID 0), and the Pod does not use user namespaces. The attacker escapes from this container to the node. The container runtime runs as root. As which user does the process run on the node?**
 
 - A. Root, because UID 0 is the same user inside and outside the container
 - B. A new user without rights, because RBAC does not know this process
-- C. The user of the container runtime, because it started the container
+- C. The user of the kubelet service, because the kubelet manages the Pod
 - D. The user `nobody`, because the kernel changes the UID during an escape
 
 <details><summary>Answer</summary>
@@ -136,7 +136,7 @@ Documentation: [Securing a Cluster](https://kubernetes.io/docs/tasks/administer-
 ### 8. **A developer wants to run an application in the `kube-system` namespace, because "it is always there". What is the most important security reason against this?**
 
 - A. Pods in this namespace always receive a token with `cluster-admin` rights
-- B. Rights in this namespace can open a way to system components and their tokens
+- B. Rights in this namespace can give access to system components and their tokens
 - C. Pods in this namespace always use the host network of a control-plane node
 - D. NetworkPolicy and RBAC objects cannot be created in this namespace
 
@@ -167,7 +167,7 @@ The insecure HTTP port was removed. The API server uses `--secure-port` (6443 by
 Documentation: [kube-apiserver reference](https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/).
 </details>
 
-### 10. **An `etcd` cluster has three members. Clients must use a valid certificate, but `--peer-client-cert-auth` is not set on the members. What can a host in the same network try to do?**
+### 10. **An `etcd` cluster has three members. Clients must use a valid certificate, but the members do not check client certificates on the peer port. What can a host in the same network try to do?**
 
 - A. Connect to the API server and log in as the user `etcd`, without a password
 - B. Connect to the peer port and act as a member, without a trusted certificate
@@ -178,7 +178,7 @@ Documentation: [kube-apiserver reference](https://kubernetes.io/docs/reference/c
 
 **Correct answer:** B
 
-`etcd` has separate settings for clients (port 2379) and for peers (port 2380). With `--peer-client-cert-auth=true` a member accepts peer connections only from hosts with a certificate from the trusted CA. Firewall rules should also limit both ports to the hosts that need them. See [chapter 07](../../course/07/README.md).
+`etcd` has separate settings for clients (port 2379) and for peers (port 2380). With `--peer-client-cert-auth=true` and `--peer-trusted-ca-file` a member accepts peer connections only from hosts with a certificate from the trusted CA. Firewall rules should also limit both ports to the hosts that need them. See [chapter 07](../../course/07/README.md).
 
 Documentation: [etcd transport security model](https://etcd.io/docs/v3.6/op-guide/security/).
 </details>
@@ -701,7 +701,7 @@ Documentation: [Pod Security Standards](https://kubernetes.io/docs/concepts/secu
 
 ### 43. **A cluster has no NetworkPolicy objects. A Pod in the `test` namespace can connect to the database in the `prod` namespace. Which OWASP Kubernetes Top 10 risk does this describe?**
 
-- A. Overly permissive RBAC configurations
+- A. Overly permissive authorization (RBAC) configurations
 - B. Broken authentication mechanisms
 - C. Inadequate logging and monitoring
 - D. Missing network segmentation controls
@@ -749,7 +749,7 @@ SPIFFE is an open standard for workload identity, and SPIRE is an implementation
 Documentation: [SPIFFE overview](https://spiffe.io/docs/latest/spiffe-about/overview/).
 </details>
 
-### 46. **Payment data must be encrypted on the whole way from the client to the Pod. Today TLS ends at the Ingress, and the Ingress sends HTTP to the Pod. Which change meets the requirement?**
+### 46. **Payment data must be encrypted on every network connection between the client and the Pod. Today TLS ends at the Ingress, and the Ingress sends HTTP to the Pod. Which change meets the requirement?**
 
 - A. Use a NetworkPolicy that allows only the Ingress to connect
 - B. Use encryption at rest for the Secret with the certificate
@@ -829,7 +829,7 @@ eBPF programs run inside the Linux kernel after a safety check, and no kernel so
 Documentation: [What is eBPF?](https://ebpf.io/what-is-ebpf/).
 </details>
 
-### 51. **Argo CD manages a production Deployment, and automatic self-healing is enabled. A developer changes this Deployment directly with `kubectl`. What happens next?**
+### 51. **Argo CD manages a production Deployment, and automatic self-healing is enabled. The image version is defined in Git, but a developer changes it directly with `kubectl`. What happens next?**
 
 - A. Argo CD deletes the Deployment, because its state is no longer trusted
 - B. Argo CD rejects the `kubectl` request, so the Deployment never changes

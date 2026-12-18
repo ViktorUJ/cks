@@ -537,7 +537,7 @@ Documentation: [Configure a Security Context](https://kubernetes.io/docs/tasks/c
 Documentation: [Good practices for Kubernetes Secrets](https://kubernetes.io/docs/concepts/security/secrets-good-practices/).
 </details>
 
-### 33. **Which mechanism limits the system calls that a container process may send to the kernel of the node?**
+### 33. **Which mechanism limits the system calls that a container process may make to the kernel of the node?**
 
 - A. RBAC
 - B. AppArmor
@@ -605,7 +605,7 @@ Documentation: [Pod Security Standards](https://kubernetes.io/docs/concepts/secu
 
 ### 37. **A team wants to run a troubleshooting Pod with `hostPID: true` on a production node. Which risk comes directly from this setting?**
 
-- A. The container sees the processes of the node and secrets in their command lines
+- A. The container sees the processes of the node and any secrets in their command lines
 - B. The container sees the traffic on all network interfaces of the node
 - C. The container sees all files in the `/etc` directory of the node
 - D. The container sees the shared memory segments of processes on the node
@@ -651,7 +651,7 @@ A CronJob creates new Pods again and again, so it gives persistence. Deleting ev
 Documentation: [Threat Matrix for Kubernetes](https://microsoft.github.io/Threat-Matrix-for-Kubernetes/techniques/Kubernetes%20CronJob/).
 </details>
 
-### 40. **An application on a cloud worker node has a server-side request forgery (SSRF) flaw. An attacker makes it request `http://169.254.169.254/` and gets an answer. What is the most likely serious result?**
+### 40. **An application on a cloud worker node has a server-side request forgery (SSRF) flaw. The node has a cloud role. An attacker makes the application request `http://169.254.169.254/` and gets an answer. What is the most likely serious result?**
 
 - A. The attacker gets the private key of the cluster CA
 - B. The attacker gets the encryption keys of all disks in the region
@@ -877,7 +877,7 @@ The Secrets Store CSI Driver can mount values directly into the Pod, so no Kuber
 Documentation: [Secrets Store CSI Driver](https://secrets-store-csi-driver.sigs.k8s.io/).
 </details>
 
-### 54. **A team wants to replace its admission webhook with the built-in `ValidatingAdmissionPolicy`. Which of its rules still needs an external webhook?**
+### 54. **A team wants to replace its admission webhook with the built-in `ValidatingAdmissionPolicy`. Which of its rules cannot be written in this policy?**
 
 - A. Reject images that are not signed with a trusted key
 - B. Reject Pods that set `hostNetwork: true`
@@ -930,7 +930,7 @@ Documentation: [Kubernetes blog: NSA/CISA Kubernetes Hardening Guidance](https:/
 ### 57. **An auditor asks which admission rules were active in March and who approved each change. Which practice makes it easiest to answer this question?**
 
 - A. Allowing only one trusted administrator to change the policies
-- B. Storing the policies in Git and changing them only through reviews
+- B. Storing the policies in Git with reviews and applying them from there
 - C. Storing the policies in the cluster and making daily `etcd` backups
 - D. Exporting a list of all active policies on the day of the audit
 
@@ -938,7 +938,7 @@ Documentation: [Kubernetes blog: NSA/CISA Kubernetes Hardening Guidance](https:/
 
 **Correct answer:** B
 
-This is policy as code: Git keeps the history, the author, and the approval of each change, and the same rules can be used in all clusters. Backups show the state on a given day, but not who approved it. The team must also make sure that the cluster really uses the version from Git. See [chapter 19](../../course/19/README.md).
+This is policy as code: Git keeps the history, the author, and the approval of each change, and the same rules can be used in all clusters. Backups show the state on a given day, but not who approved it. The policies must be applied to the cluster only from Git, so that the history also shows what was active. See [chapter 19](../../course/19/README.md).
 
 Documentation: [OPA for Kubernetes](https://www.openpolicyagent.org/docs/kubernetes).
 </details>
