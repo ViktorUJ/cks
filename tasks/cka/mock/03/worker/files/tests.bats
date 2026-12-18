@@ -442,12 +442,11 @@ PY
   echo "$r"
   check 2 test "$r" = "ok"
 }
-@test "14.4 requests are changed, limits are not modified" {
-  r=$(k3 get deploy pong-portal -n tight-node -o json 2>/dev/null | jq -r '[.spec.template.spec.initContainers[0].resources.limits, .spec.template.spec.containers[0].resources.limits] | map("\(.cpu)/\(.memory)") | join(",")' || true)
-  req=$(k3 get deploy pong-portal -n tight-node -o jsonpath='{.spec.template.spec.containers[0].resources.requests.cpu}' 2>/dev/null || true)
-  echo "limits=$r cpu_request=$req"
-  # the initial request is 800m: untouched limits count only after the requests are changed
-  check 1 test "$r" = "1/1100Mi,1/1100Mi" -a -n "$req" -a "$req" != "800m"
+@test "14.4 Pods have the QoS class Guaranteed (limits equal to requests)" {
+  r=$(k3 get deploy pong-portal -n tight-node -o json 2>/dev/null | jq -r '.spec.template.spec as $s | [$s.initContainers[0], $s.containers[0]] | if all(.resources.requests != null and .resources.requests == .resources.limits and .resources.requests.cpu != "800m" and .resources.requests.memory != null) then "yes" else "no" end' || true)
+  q=$(k3 get pods -n tight-node -o jsonpath='{.items[*].status.qosClass}' 2>/dev/null || true)
+  echo "requests==limits=$r qos=$q"
+  check 1 test "$r" = "yes" -a "$q" = "Guaranteed Guaranteed Guaranteed"
 }
 
 # ------------------------------------------------------------------ 15 (9 points)
