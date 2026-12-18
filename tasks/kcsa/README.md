@@ -36,8 +36,8 @@ Four full mock exams ([`mock/`](mock/README.md)) simulate the real KCSA experien
 
 - **Mock 01** ([`mock/01`](mock/01/README.md)) - 60 questions distributed across the domains.
 - **Mock 02** ([`mock/02`](mock/02/README.md)) - an independent set of 60 questions, same distribution.
-- **Mock 03** ([`mock/03`](mock/03/README.md)) - 60 short, direct questions on core terms and controls, same distribution.
-- **Mock 04** ([`mock/04`](mock/04/README.md)) - another 60 short, direct questions on core terms and controls, same distribution.
+- **Mock 03** ([`mock/03`](mock/03/README.md)) - 60 questions, most of them short work situations with answer options that are close to each other, same distribution.
+- **Mock 04** ([`mock/04`](mock/04/README.md)) - another 60 questions in the same style, same distribution.
 
 Take each mock in a closed-book, 90-minute session: no documentation, search, notes, tools, or external websites. As of the last verification, the LF Multiple Choice FAQ lists a passing score of 75% or above; confirm current KCSA registration requirements with the Linux Foundation before you register.
 

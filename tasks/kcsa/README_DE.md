@@ -36,8 +36,8 @@ Vier vollständige Mock-Prüfungen ([`mock/`](mock/README.md)) simulieren die re
 
 - **Mock 01** ([`mock/01`](mock/01/README.md)) - 60 Fragen, verteilt auf die Domains.
 - **Mock 02** ([`mock/02`](mock/02/README.md)) - ein unabhängiger Satz von 60 Fragen mit derselben Verteilung.
-- **Mock 03** ([`mock/03`](mock/03/README.md)) - 60 kurze, direkte Fragen zu zentralen Begriffen und Kontrollen mit derselben Verteilung.
-- **Mock 04** ([`mock/04`](mock/04/README.md)) - weitere 60 kurze, direkte Fragen zu zentralen Begriffen und Kontrollen mit derselben Verteilung.
+- **Mock 03** ([`mock/03`](mock/03/README.md)) - 60 Fragen mit derselben Verteilung; die meisten beschreiben eine kurze Situation aus der Praxis, und die Antwortoptionen liegen nah beieinander.
+- **Mock 04** ([`mock/04`](mock/04/README.md)) - weitere 60 Fragen im selben Stil und mit derselben Verteilung.
 
 Bearbeiten Sie jede Mock-Prüfung in einer Closed-Book-Sitzung von 90 Minuten: ohne Dokumentation, Suche, Notizen, Tools oder externe Websites. Bei der letzten Überprüfung nannte die LF Multiple Choice FAQ eine Bestehensgrenze von 75 % oder mehr; bestätigen Sie die aktuellen KCSA-Anmeldevoraussetzungen vor der Registrierung bei der Linux Foundation.
 

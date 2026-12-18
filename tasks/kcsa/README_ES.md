@@ -36,8 +36,8 @@ Cuatro exámenes de prueba completos ([`mock/`](mock/README.md)) simulan la expe
 
 - **Mock 01** ([`mock/01`](mock/01/README.md)) - 60 preguntas distribuidas según los dominios.
 - **Mock 02** ([`mock/02`](mock/02/README.md)) - un conjunto independiente de 60 preguntas, con la misma distribución.
-- **Mock 03** ([`mock/03`](mock/03/README.md)) - 60 preguntas breves y directas sobre términos y controles clave, con la misma distribución.
-- **Mock 04** ([`mock/04`](mock/04/README.md)) - otras 60 preguntas breves y directas sobre términos y controles clave, con la misma distribución.
+- **Mock 03** ([`mock/03`](mock/03/README.md)) - 60 preguntas con la misma distribución; la mayoría describe una situación práctica breve y las opciones de respuesta son parecidas entre sí.
+- **Mock 04** ([`mock/04`](mock/04/README.md)) - otras 60 preguntas con el mismo estilo y la misma distribución.
 
 Realiza cada mock en una sesión closed-book de 90 minutos: sin documentación, búsquedas, notas, herramientas ni sitios externos. En la última verificación, la LF Multiple Choice FAQ indicaba una puntuación de aprobación del 75% o superior; confirma los requisitos actuales de registro de KCSA con la Linux Foundation antes de inscribirte.
 
