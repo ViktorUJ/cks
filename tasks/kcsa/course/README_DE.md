@@ -81,7 +81,7 @@ Die KCSA-Praxis besteht aus Multiple-Choice-Fragen und Mock-Prüfungen, nicht au
 
 ## Praxis
 
-- 📝 [KCSA-Mock-Prüfungen](../mock) - verfügbar sind die englischen Mock 01 und Mock 02 im MCQ-Format für unabhängige Übungseinheiten. Die Fragen sind nach den Domain-Gewichtungen verteilt; terragrunt/bats-Labs werden für KCSA nicht erstellt.
+- 📝 [KCSA-Mock-Prüfungen](../mock) - verfügbar sind die englischen [Mock 01](../mock/01/README.md), [Mock 02](../mock/02/README.md), [Mock 03](../mock/03/README.md) und [Mock 04](../mock/04/README.md) im MCQ-Format für unabhängige Übungseinheiten. Die Fragen sind nach den Domain-Gewichtungen verteilt; terragrunt/bats-Labs werden für KCSA nicht erstellt.
 
 Beginnen Sie mit den Kapiteln 01-02 und bearbeiten Sie die Domains anschließend der Reihe nach. Die abschließende Taktik und Checkliste sind in [Kapitel 20](20/de.md) zusammengefasst.
 

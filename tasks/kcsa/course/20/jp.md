@@ -189,6 +189,6 @@ KCSA の問題では、似たメカニズムを区別できるかを確認しま
 
 > **次へ。** KCSA の後は、CKA コースで管理の実践を深めてください。Linux Foundation は、CKS を受験する前に CKA に合格していることを求めています。CKS コースは追加の読み物として利用できますが、この prerequisite の代わりにはなりません。
 
-**KCSA mock 試験:** [Mock Exam 01](../../mock/01/README.md) · [Mock Exam 02](../../mock/02/README.md) - 各 60 問、closed-book、90 分 (§20.5 を参照)。
+**KCSA mock 試験:** [Mock Exam 01](../../mock/01/README.md) · [Mock Exam 02](../../mock/02/README.md) · [Mock Exam 03](../../mock/03/README.md) · [Mock Exam 04](../../mock/04/README.md) - 各 60 問、closed-book、90 分 (§20.5 を参照)。
 
 [目次](../README_JP.md) · [第19章](../19/jp.md)

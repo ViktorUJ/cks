@@ -189,6 +189,6 @@ A question about the exam format may test not memory of a changing number, but u
 
 > **Where to next.** After KCSA, deepen your administration practice in the CKA course. Linux Foundation requires passing CKA before attempting CKS; the CKS course can be used as supplementary reading, but it does not replace this prerequisite.
 
-**KCSA mock exams:** [Mock Exam 01](../../mock/01/README.md) · [Mock Exam 02](../../mock/02/README.md) - 60 questions each, closed-book, 90 minutes (see §20.5).
+**KCSA mock exams:** [Mock Exam 01](../../mock/01/README.md) · [Mock Exam 02](../../mock/02/README.md) · [Mock Exam 03](../../mock/03/README.md) · [Mock Exam 04](../../mock/04/README.md) - 60 questions each, closed-book, 90 minutes (see §20.5).
 
 [Contents](../README.md) · [Chapter 19](../19/README.md)

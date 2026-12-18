@@ -189,6 +189,6 @@ flowchart TB
 
 > **Куда дальше.** После KCSA углубите административную практику в курсе CKA. Linux Foundation требует сданный CKA перед попыткой CKS; курс CKS можно использовать как дополнительное чтение, но он не заменяет этот prerequisite.
 
-**Мок-экзамены KCSA:** [Mock Exam 01](../../mock/01/README.md) · [Mock Exam 02](../../mock/02/README.md) - 60 вопросов каждый, closed-book, 90 минут (см. §20.5).
+**Мок-экзамены KCSA:** [Mock Exam 01](../../mock/01/README.md) · [Mock Exam 02](../../mock/02/README.md) · [Mock Exam 03](../../mock/03/README.md) · [Mock Exam 04](../../mock/04/README.md) - 60 вопросов каждый, closed-book, 90 минут (см. §20.5).
 
 [Оглавление](../README_RU.md) · [Глава 19](../19/ru.md)

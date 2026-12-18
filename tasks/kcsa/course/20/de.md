@@ -189,6 +189,6 @@ Eine Frage zum Prüfungsformat kann nicht das Erinnern einer veränderlichen Zah
 
 > **Wohin als Nächstes.** Vertiefen Sie nach KCSA die administrative Praxis im CKA-Kurs. Die Linux Foundation verlangt einen bestandenen CKA vor dem Versuch von CKS; der CKS-Kurs kann als zusätzliche Lektüre dienen, ersetzt diese prerequisite aber nicht.
 
-**KCSA-Mock-Prüfungen:** [Mock Exam 01](../../mock/01/README.md) · [Mock Exam 02](../../mock/02/README.md) - jeweils 60 Fragen, closed-book, 90 Minuten (siehe §20.5).
+**KCSA-Mock-Prüfungen:** [Mock Exam 01](../../mock/01/README.md) · [Mock Exam 02](../../mock/02/README.md) · [Mock Exam 03](../../mock/03/README.md) · [Mock Exam 04](../../mock/04/README.md) - jeweils 60 Fragen, closed-book, 90 Minuten (siehe §20.5).
 
 [Inhaltsverzeichnis](../README_DE.md) · [Kapitel 19](../19/de.md)

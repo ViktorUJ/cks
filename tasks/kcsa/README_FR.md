@@ -11,9 +11,9 @@ KCSA est une certification CNCF et Linux Foundation de niveau associate, pré-pr
 | Partie | Chemin | Description |
 |------|------|-----------|
 | **Cours** | [`course/`](course/README_FR.md) | 20 chapitres d'autoformation couvrant les 6 domaines officiels de KCSA |
-| **Mock exams** | [`mock/`](mock/README.md) | 2 mock exams complets de 60 questions au format MCQ |
+| **Mock exams** | [`mock/`](mock/README.md) | 4 mock exams complets de 60 questions au format MCQ |
 
-La pratique KCSA consiste en questions à choix multiple et en mock exams, et non en travaux pratiques. Parcours recommandé : lire les chapitres du cours dans l'ordre, puis passer les deux mock exams dans des conditions de temps proches de l'examen réel.
+La pratique KCSA consiste en questions à choix multiple et en mock exams, et non en travaux pratiques. Parcours recommandé : lire les chapitres du cours dans l'ordre, puis passer les quatre mock exams dans des conditions de temps proches de l'examen réel.
 
 ## Le cours
 
@@ -32,10 +32,12 @@ Les termes sont regroupés dans le [glossaire](course/GLOSSARY_FR.md). Les chapi
 
 ## Mock exams
 
-Deux mock exams complets ([`mock/`](mock/README.md)) simulent l'expérience réelle de KCSA :
+Quatre mock exams complets ([`mock/`](mock/README.md)) simulent l'expérience réelle de KCSA :
 
 - **Mock 01** ([`mock/01`](mock/01/README.md)) - 60 questions réparties selon les domaines.
 - **Mock 02** ([`mock/02`](mock/02/README.md)) - un ensemble indépendant de 60 questions, avec la même répartition.
+- **Mock 03** ([`mock/03`](mock/03/README.md)) - 60 questions courtes et directes sur les termes et contrôles essentiels, avec la même répartition.
+- **Mock 04** ([`mock/04`](mock/04/README.md)) - 60 autres questions courtes et directes sur les termes et contrôles essentiels, avec la même répartition.
 
 Passez chaque mock en closed-book, en 90 minutes : sans documentation, recherche, notes, outils ni sites externes. Lors de la dernière vérification, la LF Multiple Choice FAQ indiquait un score de réussite de 75 % ou plus ; confirmez les exigences d'inscription actuelles de KCSA auprès de la Linux Foundation avant de vous inscrire.
 
