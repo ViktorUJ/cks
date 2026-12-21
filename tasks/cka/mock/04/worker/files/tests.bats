@@ -21,6 +21,12 @@ rsh() {
   ssh -l ubuntu -i $HOME_DIR/.ssh/id_rsa -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
     -o LogLevel=ERROR -o BatchMode=yes -o ConnectTimeout=10 "$1" bash -s
 }
+# print the versions from ssl_protocols in an nginx config (stdin), sorted, in one line
+# comments, extra spaces, tabs, line breaks, quotes and the order of the versions do not matter, as in nginx itself
+tls_versions() {
+  sed 's/#.*//' | tr '\t\r\n' '   ' | tr -d "\"'" | grep -oE '(^|[;{} ])ssl_protocols +[^;]+;' \
+    | grep -oE '(TLS|SSL)v[0-9.]+' | sort -u | paste -sd ' ' -
+}
 # check <points> <command...> : adds the points to the total and to the result if the command succeeds
 check() {
   local pts=$1
@@ -425,15 +431,15 @@ EOF
 
 # ------------------------------------------------------------------ 16 (6 points)
 @test "16.1 ConfigMap shield-nginx-conf allows only TLSv1.3" {
-  r=$(k1 get cm shield-nginx-conf -n public-edge -o jsonpath='{.data.nginx\.conf}' 2>/dev/null | grep -E '^[[:space:]]*ssl_protocols' | tr -s ' ' | sed -e 's/^ //' -e 's/;$//' || true)
-  echo "directive=$r"
-  check 2 test "$r" = "ssl_protocols TLSv1.3"
+  r=$(k1 get cm shield-nginx-conf -n public-edge -o jsonpath='{.data.nginx\.conf}' 2>/dev/null | tls_versions || true)
+  echo "tls versions=$r"
+  check 2 test "$r" = "TLSv1.3"
 }
 @test "16.2 shield-proxy runs with the updated configuration" {
   ready=$(k1 get deploy shield-proxy -n public-edge -o jsonpath='{.status.readyReplicas}' 2>/dev/null || true)
-  conf=$(k1 exec deploy/shield-proxy -n public-edge -- grep -E 'ssl_protocols' /etc/nginx/nginx.conf 2>/dev/null | tr -s ' ' | sed -e 's/^ //' -e 's/;$//' || true)
+  conf=$(k1 exec deploy/shield-proxy -n public-edge -- cat /etc/nginx/nginx.conf 2>/dev/null | tls_versions || true)
   echo "ready=$ready running config=$conf"
-  check 1 test "$ready" = "1" -a "$conf" = "ssl_protocols TLSv1.3"
+  check 1 test "$ready" = "1" -a "$conf" = "TLSv1.3"
 }
 @test "16.3 TLSv1.2 handshake to the Service fails" {
   ip=$(k1 get svc shield-svc -n public-edge -o jsonpath='{.spec.clusterIP}' 2>/dev/null || true)
@@ -441,9 +447,9 @@ EOF
 curl -sk --tls-max 1.2 --max-time 10 -o /dev/null -w '%{http_code}' https://$ip
 EOF
 )
-  conf=$(k1 get cm shield-nginx-conf -n public-edge -o jsonpath='{.data.nginx\.conf}' 2>/dev/null | grep -c 'ssl_protocols TLSv1.3;' || true)
-  echo "http_code=$r tls13_only_config=$conf"
-  check 1 test "$r" = "000" -a "$conf" -ge 1
+  conf=$(k1 get cm shield-nginx-conf -n public-edge -o jsonpath='{.data.nginx\.conf}' 2>/dev/null | tls_versions || true)
+  echo "http_code=$r config=$conf"
+  check 1 test "$r" = "000" -a "$conf" = "TLSv1.3"
 }
 @test "16.4 TLSv1.3 handshake to the Service works" {
   ip=$(k1 get svc shield-svc -n public-edge -o jsonpath='{.spec.clusterIP}' 2>/dev/null || true)
@@ -451,9 +457,9 @@ EOF
 curl -sk --tlsv1.3 --max-time 10 -o /dev/null -w '%{http_code}' https://$ip
 EOF
 )
-  conf=$(k1 get cm shield-nginx-conf -n public-edge -o jsonpath='{.data.nginx\.conf}' 2>/dev/null | grep -c 'ssl_protocols TLSv1.3;' || true)
-  echo "http_code=$r tls13_only_config=$conf"
-  check 2 test "$r" = "200" -a "$conf" -ge 1
+  conf=$(k1 get cm shield-nginx-conf -n public-edge -o jsonpath='{.data.nginx\.conf}' 2>/dev/null | tls_versions || true)
+  echo "http_code=$r config=$conf"
+  check 2 test "$r" = "200" -a "$conf" = "TLSv1.3"
 }
 
 # ------------------------------------------------------------------ 17 (6 points)

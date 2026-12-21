@@ -20,6 +20,12 @@ rsh() {
   ssh -l ubuntu -i $HOME_DIR/.ssh/id_rsa -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
     -o LogLevel=ERROR -o BatchMode=yes -o ConnectTimeout=10 "$1" bash -s
 }
+# print the versions from ssl_protocols in an nginx config (stdin), sorted, in one line
+# comments, extra spaces, tabs, line breaks, quotes and the order of the versions do not matter, as in nginx itself
+tls_versions() {
+  sed 's/#.*//' | tr '\t\r\n' '   ' | tr -d "\"'" | grep -oE '(^|[;{} ])ssl_protocols +[^;]+;' \
+    | grep -oE '(TLS|SSL)v[0-9.]+' | sort -u | paste -sd ' ' -
+}
 # check <points> <command...> : adds the points to the total and to the result if the command succeeds
 check() {
   local pts=$1
@@ -508,9 +514,9 @@ PY
 
 # ------------------------------------------------------------------ 17 (8 points)
 @test "17.1 ConfigMap nginx-tls-cm allows TLSv1.2 and TLSv1.3" {
-  r=$(k1 get cm nginx-tls-cm -n pong-tls-static -o jsonpath='{.data.nginx\.conf}' 2>/dev/null | grep -E '^[[:space:]]*ssl_protocols' | tr -s ' ' | sed -e 's/^ //' -e 's/;$//' || true)
-  echo "directive=$r"
-  check 2 test "$r" = "ssl_protocols TLSv1.2 TLSv1.3"
+  r=$(k1 get cm nginx-tls-cm -n pong-tls-static -o jsonpath='{.data.nginx\.conf}' 2>/dev/null | tls_versions || true)
+  echo "tls versions=$r"
+  check 2 test "$r" = "TLSv1.2 TLSv1.3"
 }
 @test "17.2 ConfigMap nginx-tls-cm is immutable" {
   r=$(k1 get cm nginx-tls-cm -n pong-tls-static -o jsonpath='{.immutable}' 2>/dev/null || true)
@@ -531,9 +537,9 @@ EOF
 }
 @test "17.4 pong-tls-proxy runs with the updated configuration" {
   ready=$(k1 get deploy pong-tls-proxy -n pong-tls-static -o jsonpath='{.status.readyReplicas}' 2>/dev/null || true)
-  conf=$(k1 exec deploy/pong-tls-proxy -n pong-tls-static -- grep -E 'ssl_protocols' /etc/nginx/nginx.conf 2>/dev/null | tr -s ' ' | sed -e 's/^ //' -e 's/;$//' || true)
+  conf=$(k1 exec deploy/pong-tls-proxy -n pong-tls-static -- cat /etc/nginx/nginx.conf 2>/dev/null | tls_versions || true)
   echo "ready=$ready running config=$conf"
-  check 1 test "$ready" = "1" -a "$conf" = "ssl_protocols TLSv1.2 TLSv1.3"
+  check 1 test "$ready" = "1" -a "$conf" = "TLSv1.2 TLSv1.3"
 }
 @test "17.5 TLSv1.2 handshake to the proxy works (curl --tls-max 1.2 from the node)" {
   ip=$(k1 get svc pong-tls-svc -n pong-tls-static -o jsonpath='{.spec.clusterIP}' 2>/dev/null || true)
