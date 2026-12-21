@@ -1,0 +1,67 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cpu-audit
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: batch-a1
+  namespace: cpu-audit
+  labels:
+    tier: compute-heavy
+spec:
+  containers:
+  - name: burn
+    image: viktoruj/ping_pong:alpine
+    command: ["/bin/sh", "-c", "while :; do :; done"]
+    resources:
+      requests: {cpu: 50m, memory: 16Mi}
+      limits: {cpu: 50m, memory: 64Mi}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: batch-b2
+  namespace: cpu-audit
+  labels:
+    tier: compute-heavy
+spec:
+  containers:
+  - name: burn
+    image: viktoruj/ping_pong:alpine
+    command: ["/bin/sh", "-c", "while :; do :; done"]
+    resources:
+      requests: {cpu: 150m, memory: 16Mi}
+      limits: {cpu: 150m, memory: 64Mi}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: batch-c3
+  namespace: cpu-audit
+  labels:
+    tier: compute-heavy
+spec:
+  containers:
+  - name: idle
+    image: viktoruj/ping_pong:alpine
+    command: ["/bin/sh", "-c", "sleep infinity"]
+    resources:
+      requests: {cpu: 10m, memory: 16Mi}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: monitor-x9
+  namespace: cpu-audit
+  labels:
+    tier: monitoring
+spec:
+  containers:
+  - name: burn
+    image: viktoruj/ping_pong:alpine
+    command: ["/bin/sh", "-c", "while :; do :; done"]
+    resources:
+      requests: {cpu: 300m, memory: 16Mi}
+      limits: {cpu: 300m, memory: 64Mi}

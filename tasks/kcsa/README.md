@@ -11,9 +11,9 @@ KCSA is an associate-level, pre-professional, conceptual CNCF and Linux Foundati
 | Part | Path | What it is |
 |------|------|-----------|
 | **Course** | [`course/`](course/README.md) | 20-chapter self-study course covering all 6 official KCSA domains |
-| **Mock exams** | [`mock/`](mock/README.md) | 2 full 60-question mock exams in MCQ format |
+| **Mock exams** | [`mock/`](mock/README.md) | 4 full 60-question mock exams in MCQ format |
 
-KCSA practice consists of multiple-choice questions and mock exams, not hands-on labs. Recommended path: read the course chapters in order, then take both mock exams under exam-like time pressure.
+KCSA practice consists of multiple-choice questions and mock exams, not hands-on labs. Recommended path: read the course chapters in order, then take all four mock exams under exam-like time pressure.
 
 ## The course
 
@@ -32,10 +32,12 @@ Terms are collected in the [glossary](course/GLOSSARY.md). Chapters 1-2 introduc
 
 ## Mock exams
 
-Two full mock exams ([`mock/`](mock/README.md)) simulate the real KCSA experience:
+Four full mock exams ([`mock/`](mock/README.md)) simulate the real KCSA experience:
 
 - **Mock 01** ([`mock/01`](mock/01/README.md)) - 60 questions distributed across the domains.
 - **Mock 02** ([`mock/02`](mock/02/README.md)) - an independent set of 60 questions, same distribution.
+- **Mock 03** ([`mock/03`](mock/03/README.md)) - 60 questions, most of them short work situations with answer options that are close to each other, same distribution.
+- **Mock 04** ([`mock/04`](mock/04/README.md)) - another 60 questions in the same style, same distribution.
 
 Take each mock in a closed-book, 90-minute session: no documentation, search, notes, tools, or external websites. As of the last verification, the LF Multiple Choice FAQ lists a passing score of 75% or above; confirm current KCSA registration requirements with the Linux Foundation before you register.
 

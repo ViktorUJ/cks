@@ -1,0 +1,91 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: front-tier
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: back-tier
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ping-front
+  namespace: front-tier
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ping-front
+  template:
+    metadata:
+      labels:
+        app: ping-front
+    spec:
+      containers:
+      - name: ping-front
+        image: viktoruj/ping_pong:alpine
+        env:
+        - name: SERVER_NAME
+          value: ping-front
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ping-other
+  namespace: front-tier
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ping-other
+  template:
+    metadata:
+      labels:
+        app: ping-other
+    spec:
+      containers:
+      - name: ping-other
+        image: viktoruj/ping_pong:alpine
+        env:
+        - name: SERVER_NAME
+          value: ping-other
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pong-back
+  namespace: back-tier
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pong-back
+  template:
+    metadata:
+      labels:
+        app: pong-back
+    spec:
+      containers:
+      - name: pong-back
+        image: viktoruj/ping_pong:alpine
+        env:
+        - name: SERVER_NAME
+          value: pong-back
+        - name: SRV_PORT
+          value: "8080"
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pong-back
+  namespace: back-tier
+spec:
+  selector:
+    app: pong-back
+  ports:
+  - port: 8080
+    targetPort: 8080

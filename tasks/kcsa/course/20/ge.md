@@ -189,6 +189,6 @@ KCSA კითხვები მსგავსი მექანიზმე�
 
 > **შემდეგ სად წავიდეთ.** KCSA-ს შემდეგ ადმინისტრაციული პრაქტიკა CKA კურსში გაიღრმავეთ. Linux Foundation CKS-ის მცდელობამდე ჩაბარებულ CKA-ს მოითხოვს; CKS კურსი შეგიძლიათ დამატებით საკითხავად გამოიყენოთ, მაგრამ ის ამ prerequisite-ს არ ცვლის.
 
-**KCSA mock exam-ები:** [Mock Exam 01](../../mock/01/README.md) · [Mock Exam 02](../../mock/02/README.md) - თითოეულში 60 კითხვა, closed-book, 90 წუთი (იხ. §20.5).
+**KCSA mock exam-ები:** [Mock Exam 01](../../mock/01/README.md) · [Mock Exam 02](../../mock/02/README.md) · [Mock Exam 03](../../mock/03/README.md) · [Mock Exam 04](../../mock/04/README.md) - თითოეულში 60 კითხვა, closed-book, 90 წუთი (იხ. §20.5).
 
 [სარჩევი](../README_GE.md) · [თავი 19](../19/ge.md)

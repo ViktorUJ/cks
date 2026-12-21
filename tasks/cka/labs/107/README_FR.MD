@@ -100,8 +100,8 @@ check_result    # vérifier la solution
 ---
 |        **1**        | **Créer un Pod avec deux conteneurs**                        |
 | :-----------------: | :----------------------------------------------------------- |
-| Ce qu'on fait       | Créez le Pod `multi-pod` composé de deux conteneurs : `alpha` (image `viktoruj/ping_pong:latest`, variable d'environnement `name=alpha`) et `beta` (image `viktoruj/ping_pong:alpine`, variable d'environnement `name=beta`). Les deux conteneurs partagent le réseau et l'IP du Pod. |
-| Critères d'acceptation | - Pod `multi-pod` ;<br/>- conteneur `alpha` : image `viktoruj/ping_pong:latest`, env `name=alpha` ;<br/>- conteneur `beta` : image `viktoruj/ping_pong:alpine`, env `name=beta`. |
+| Ce qu'on fait       | Créez le Pod `multi-pod` composé de deux conteneurs : `alpha` (image `viktoruj/ping_pong:latest`, variable d'environnement `name=alpha`) et `beta` (image `viktoruj/ping_pong:alpine`, variable d'environnement `name=beta`). Les deux conteneurs partagent le réseau et l'IP du Pod, ils ne peuvent donc pas utiliser les mêmes ports : `ping_pong` écoute par défaut sur `8080` (`SRV_PORT`) et `9090` (métriques, `METRIC_PORT`). Donnez à `beta` d'autres ports (par exemple `8081` et `9091`). |
+| Critères d'acceptation | - Pod `multi-pod` ;<br/>- conteneur `alpha` : image `viktoruj/ping_pong:latest`, env `name=alpha` ;<br/>- conteneur `beta` : image `viktoruj/ping_pong:alpine`, env `name=beta`, ses propres ports `SRV_PORT` et `METRIC_PORT` (différents de ceux d'`alpha`) ;<br/>- les deux conteneurs sont `Ready`. |
 ---
 |        **2**        | **Collecter les logs avec un conteneur sidecar**             |
 | :-----------------: | :----------------------------------------------------------- |

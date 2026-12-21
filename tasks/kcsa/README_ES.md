@@ -11,9 +11,9 @@ KCSA es una certificación de nivel associate, preprofesional y conceptual de CN
 | Parte | Ruta | Qué es |
 |------|------|-----------|
 | **Curso** | [`course/`](course/README_ES.md) | 20 capítulos de autoaprendizaje que cubren los 6 dominios oficiales de KCSA |
-| **Exámenes de prueba** | [`mock/`](mock/README.md) | 2 exámenes de prueba completos de 60 preguntas en formato MCQ |
+| **Exámenes de prueba** | [`mock/`](mock/README.md) | 4 exámenes de prueba completos de 60 preguntas en formato MCQ |
 
-La práctica de KCSA consiste en preguntas multiple choice y exámenes de prueba, no en laboratorios. Ruta recomendada: leer los capítulos del curso en orden y luego realizar ambos exámenes de prueba con presión de tiempo similar a la del examen real.
+La práctica de KCSA consiste en preguntas multiple choice y exámenes de prueba, no en laboratorios. Ruta recomendada: leer los capítulos del curso en orden y luego realizar los cuatro exámenes de prueba con presión de tiempo similar a la del examen real.
 
 ## El curso
 
@@ -32,10 +32,12 @@ Los términos se recopilan en el [glosario](course/GLOSSARY_ES.md). Los capítul
 
 ## Exámenes de prueba
 
-Dos exámenes de prueba completos ([`mock/`](mock/README.md)) simulan la experiencia real de KCSA:
+Cuatro exámenes de prueba completos ([`mock/`](mock/README.md)) simulan la experiencia real de KCSA:
 
 - **Mock 01** ([`mock/01`](mock/01/README.md)) - 60 preguntas distribuidas según los dominios.
 - **Mock 02** ([`mock/02`](mock/02/README.md)) - un conjunto independiente de 60 preguntas, con la misma distribución.
+- **Mock 03** ([`mock/03`](mock/03/README.md)) - 60 preguntas con la misma distribución; la mayoría describe una situación práctica breve y las opciones de respuesta son parecidas entre sí.
+- **Mock 04** ([`mock/04`](mock/04/README.md)) - otras 60 preguntas con el mismo estilo y la misma distribución.
 
 Realiza cada mock en una sesión closed-book de 90 minutos: sin documentación, búsquedas, notas, herramientas ni sitios externos. En la última verificación, la LF Multiple Choice FAQ indicaba una puntuación de aprobación del 75% o superior; confirma los requisitos actuales de registro de KCSA con la Linux Foundation antes de inscribirte.
 

@@ -81,7 +81,7 @@ KCSA 的練習是選擇題與模擬考試，而非實驗操作。此檔案提供
 
 ## 練習
 
-- 📝 [KCSA 模擬考試](../mock) - 提供英文 Mock 01 與 Mock 02，採 MCQ 格式，供獨立練習使用。題目依領域權重分配；不會為 KCSA 建立 terragrunt/bats labs。
+- 📝 [KCSA 模擬考試](../mock) - 提供英文 [Mock 01](../mock/01/README.md)、[Mock 02](../mock/02/README.md)、[Mock 03](../mock/03/README.md) 與 [Mock 04](../mock/04/README.md)，採 MCQ 格式，供獨立練習使用。題目依領域權重分配；不會為 KCSA 建立 terragrunt/bats labs。
 
 先從第 01-02 章開始，然後依序學習各領域。最終策略與檢查清單收錄於[第 20 章](20/tw.md)。
 

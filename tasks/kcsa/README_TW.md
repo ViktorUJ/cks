@@ -11,9 +11,9 @@ KCSA（Kubernetes and Cloud Native Security Associate）是 CNCF 與 Linux Found
 | 部分 | 路徑 | 說明 |
 |------|------|-----------|
 | **課程** | [`course/`](course/README_TW.md) | 20 章自學課程，涵蓋全部 6 個官方 KCSA 領域 |
-| **模擬考試** | [`mock/`](mock/README.md) | 2 份完整模擬考試，各 60 題，採 MCQ 格式 |
+| **模擬考試** | [`mock/`](mock/README.md) | 4 份完整模擬考試，各 60 題，採 MCQ 格式 |
 
-KCSA 的練習是選擇題與模擬考試，而非實驗操作。建議路徑：依序閱讀課程各章節，接著在接近正式考試的時間壓力下完成兩份模擬考試。
+KCSA 的練習是選擇題與模擬考試，而非實驗操作。建議路徑：依序閱讀課程各章節，接著在接近正式考試的時間壓力下完成全部四份模擬考試。
 
 ## 課程
 
@@ -32,10 +32,12 @@ KCSA 的練習是選擇題與模擬考試，而非實驗操作。建議路徑：
 
 ## 模擬考試
 
-兩份完整模擬考試（[`mock/`](mock/README.md)）模擬真實的 KCSA 考試體驗：
+四份完整模擬考試（[`mock/`](mock/README.md)）模擬真實的 KCSA 考試體驗：
 
 - **Mock 01**（[`mock/01`](mock/01/README.md)）- 60 題，依領域分配。
 - **Mock 02**（[`mock/02`](mock/02/README.md)）- 另一組獨立的 60 題，採相同分配方式。
+- **Mock 03**（[`mock/03`](mock/03/README.md)）- 60 題，分配方式相同。多數題目描述簡短的實務情境，且各選項彼此相近。
+- **Mock 04**（[`mock/04`](mock/04/README.md)）- 另外 60 題，風格與分配方式相同。
 
 請在 90 分鐘、closed-book 的情境下完成每份模擬考：不使用文件、搜尋、筆記、工具或外部網站。截至最近一次查核，LF Multiple Choice FAQ 列出的及格分數為 75% 或以上；註冊前請向 Linux Foundation 確認目前的 KCSA 報名要求。
 

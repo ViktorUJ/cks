@@ -1,0 +1,67 @@
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: low-user-prio
+value: 1000
+globalDefault: false
+description: "user-defined low priority"
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: mid-user-prio
+value: 50000
+globalDefault: false
+description: "user-defined medium priority"
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: top-user-prio
+value: 900000
+globalDefault: false
+description: "user-defined highest priority"
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: prio-work
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pong-logger
+  namespace: prio-work
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: pong-logger
+  template:
+    metadata:
+      labels:
+        app: pong-logger
+    spec:
+      containers:
+      - name: pong-logger
+        image: viktoruj/ping_pong:alpine
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: batch-filler
+  namespace: prio-work
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: batch-filler
+  template:
+    metadata:
+      labels:
+        app: batch-filler
+    spec:
+      priorityClassName: low-user-prio
+      containers:
+      - name: batch-filler
+        image: viktoruj/ping_pong:alpine

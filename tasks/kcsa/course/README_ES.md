@@ -81,7 +81,7 @@ La práctica de KCSA consiste en preguntas multiple choice y exámenes de prueba
 
 ## Práctica
 
-- 📝 [Exámenes de prueba de KCSA](../mock) - están disponibles Mock 01 y Mock 02 en inglés en formato MCQ para prácticas independientes. Las preguntas se distribuyen según los pesos de los dominios; no se crean laboratorios terragrunt/bats para KCSA.
+- 📝 [Exámenes de prueba de KCSA](../mock) - están disponibles [Mock 01](../mock/01/README.md), [Mock 02](../mock/02/README.md), [Mock 03](../mock/03/README.md) y [Mock 04](../mock/04/README.md) en inglés en formato MCQ para prácticas independientes. Las preguntas se distribuyen según los pesos de los dominios; no se crean laboratorios terragrunt/bats para KCSA.
 
 Comienza por los capítulos 01-02 y luego recorre los dominios en orden. La táctica final y la lista de comprobación se reúnen en el [capítulo 20](20/es.md).
 

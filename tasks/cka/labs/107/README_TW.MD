@@ -96,8 +96,8 @@ check_result    # 檢查解答
 ---
 |        **1**        | **建立含兩個容器的 Pod**                                      |
 | :-----------------: | :----------------------------------------------------------- |
-| 要做什麼            | 建立由兩個容器組成的 Pod `multi-pod`:`alpha`(映像 `viktoruj/ping_pong:latest`,環境變數 `name=alpha`)與 `beta`(映像 `viktoruj/ping_pong:alpine`,環境變數 `name=beta`)。兩個容器共用網路與 Pod IP。 |
-| 驗收標準            | - Pod `multi-pod`;<br/>- 容器 `alpha`:映像 `viktoruj/ping_pong:latest`,env `name=alpha`;<br/>- 容器 `beta`:映像 `viktoruj/ping_pong:alpine`,env `name=beta`。 |
+| 要做什麼            | 建立由兩個容器組成的 Pod `multi-pod`:`alpha`(映像 `viktoruj/ping_pong:latest`,環境變數 `name=alpha`)與 `beta`(映像 `viktoruj/ping_pong:alpine`,環境變數 `name=beta`)。兩個容器共用網路與 Pod IP,因此不能使用相同的連接埠:`ping_pong` 預設監聽 `8080`(`SRV_PORT`)與 `9090`(指標,`METRIC_PORT`)。請為 `beta` 指定不同的連接埠(例如 `8081` 與 `9091`)。 |
+| 驗收標準            | - Pod `multi-pod`;<br/>- 容器 `alpha`:映像 `viktoruj/ping_pong:latest`,env `name=alpha`;<br/>- 容器 `beta`:映像 `viktoruj/ping_pong:alpine`,env `name=beta`,自己的 `SRV_PORT` 與 `METRIC_PORT`(與 `alpha` 不同);<br/>- 兩個容器皆為 `Ready`。 |
 ---
 |        **2**        | **用 sidecar 容器收集日誌**                                   |
 | :-----------------: | :----------------------------------------------------------- |

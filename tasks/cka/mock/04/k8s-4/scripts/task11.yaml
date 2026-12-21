@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dns-lab
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pong-target
+  namespace: dns-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pong-target
+  template:
+    metadata:
+      labels:
+        app: pong-target
+    spec:
+      containers:
+      - name: pong-target
+        image: viktoruj/ping_pong:alpine
+        env:
+        - name: SERVER_NAME
+          value: pong-target
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pong-target-svc
+  namespace: dns-lab
+spec:
+  selector:
+    app: pong-target
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ping-probe
+  namespace: dns-lab
+spec:
+  containers:
+  - name: ping-probe
+    image: viktoruj/ping_pong:alpine
+    command: ["/bin/sh", "-c", "sleep infinity"]

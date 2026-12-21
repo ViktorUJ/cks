@@ -81,7 +81,7 @@ KCSA の演習は、ラボではなく multiple-choice 問題と模擬試験で�
 
 ## 演習
 
-- 📝 [KCSA 模擬試験](../mock) - 英語の Mock 01 と Mock 02 は、独自の演習用に MCQ 形式で利用できます。問題はドメインの配点に従って配分されています。KCSA 向けの terragrunt/bats ラボは作成されません。
+- 📝 [KCSA 模擬試験](../mock) - 英語の [Mock 01](../mock/01/README.md)、[Mock 02](../mock/02/README.md)、[Mock 03](../mock/03/README.md)、[Mock 04](../mock/04/README.md) は、独自の演習用に MCQ 形式で利用できます。問題はドメインの配点に従って配分されています。KCSA 向けの terragrunt/bats ラボは作成されません。
 
 まず章 01-02 から始め、その後ドメインを順に進めてください。最終的な戦略とチェックリストは[第 20 章](20/jp.md)にまとめられています。
 

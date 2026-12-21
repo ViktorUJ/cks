@@ -189,6 +189,6 @@ KCSA 題目會檢驗對相近機制的區分。閱讀條件中的名詞與動詞
 
 > **接下來。** 完成 KCSA 後，可在 CKA 課程中深化管理實務。Linux Foundation 要求在嘗試 CKS 前先通過 CKA；CKS 課程可作為補充閱讀，但無法取代此 prerequisite。
 
-**KCSA mock exams:** [Mock Exam 01](../../mock/01/README.md) · [Mock Exam 02](../../mock/02/README.md) - 各 60 題，closed-book，90 分鐘 (見 §20.5)。
+**KCSA mock exams:** [Mock Exam 01](../../mock/01/README.md) · [Mock Exam 02](../../mock/02/README.md) · [Mock Exam 03](../../mock/03/README.md) · [Mock Exam 04](../../mock/04/README.md) - 各 60 題，closed-book，90 分鐘 (見 §20.5)。
 
 [目錄](../README_TW.md) · [第 19 章](../19/tw.md)

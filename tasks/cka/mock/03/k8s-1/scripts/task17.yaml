@@ -1,0 +1,72 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pong-tls-static
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-tls-cm
+  namespace: pong-tls-static
+data:
+  nginx.conf: |
+    events {}
+    http {
+      server {
+        listen 443 ssl;
+        server_name static.pong.local;
+        ssl_certificate     /etc/nginx/tls/tls.crt;
+        ssl_certificate_key /etc/nginx/tls/tls.key;
+        ssl_protocols TLSv1.3;
+        location / {
+          return 200 "pong tls ok\n";
+        }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pong-tls-proxy
+  namespace: pong-tls-static
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pong-tls-proxy
+  template:
+    metadata:
+      labels:
+        app: pong-tls-proxy
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.29-alpine
+        ports:
+        - containerPort: 443
+        volumeMounts:
+        - name: conf
+          mountPath: /etc/nginx/nginx.conf
+          subPath: nginx.conf
+        - name: tls
+          mountPath: /etc/nginx/tls
+          readOnly: true
+      volumes:
+      - name: conf
+        configMap:
+          name: nginx-tls-cm
+      - name: tls
+        secret:
+          secretName: static-tls
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pong-tls-svc
+  namespace: pong-tls-static
+spec:
+  selector:
+    app: pong-tls-proxy
+  ports:
+  - port: 443
+    targetPort: 443

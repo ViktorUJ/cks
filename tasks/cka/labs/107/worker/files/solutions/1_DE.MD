@@ -21,6 +21,10 @@ spec:
     env:
     - name: name
       value: beta
+    - name: SRV_PORT
+      value: "8081"
+    - name: METRIC_PORT
+      value: "9091"
 ```
 
 ## Aufgabe 2. Sidecar-Logger: gemeinsames emptyDir, der zweite Container sammelt die Logs

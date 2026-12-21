@@ -81,7 +81,7 @@ KCSA practice consists of multiple-choice questions and mock exams, not labs. Th
 
 ## Practice
 
-- 📝 [KCSA mock exams](../mock) - English Mock 01 and Mock 02 are available in MCQ format for independent practice. Questions are distributed according to domain weights; terragrunt/bats labs are not created for KCSA.
+- 📝 [KCSA mock exams](../mock) - English [Mock 01](../mock/01/README.md), [Mock 02](../mock/02/README.md), [Mock 03](../mock/03/README.md), and [Mock 04](../mock/04/README.md) are available in MCQ format for independent practice. Questions are distributed according to domain weights; terragrunt/bats labs are not created for KCSA.
 
 Start with chapters 01-02, then work through the domains in order. The final strategy and checklist are collected in [chapter 20](20/README.md).
 

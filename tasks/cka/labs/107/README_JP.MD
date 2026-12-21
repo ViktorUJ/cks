@@ -96,8 +96,8 @@ check_result    # 解答をチェックする
 ---
 |        **1**        | **2 つのコンテナを持つ Pod を作成する**                       |
 | :-----------------: | :----------------------------------------------------------- |
-| やること            | 2 つのコンテナからなる Pod `multi-pod` を作成してください：`alpha`（イメージ `viktoruj/ping_pong:latest`、環境変数 `name=alpha`）と `beta`（イメージ `viktoruj/ping_pong:alpine`、環境変数 `name=beta`）。両方のコンテナはネットワークと Pod IP を共有します。 |
-| 受け入れ基準        | - Pod `multi-pod`；<br/>- コンテナ `alpha`：イメージ `viktoruj/ping_pong:latest`、env `name=alpha`；<br/>- コンテナ `beta`：イメージ `viktoruj/ping_pong:alpine`、env `name=beta`。 |
+| やること            | 2 つのコンテナからなる Pod `multi-pod` を作成してください：`alpha`（イメージ `viktoruj/ping_pong:latest`、環境変数 `name=alpha`）と `beta`（イメージ `viktoruj/ping_pong:alpine`、環境変数 `name=beta`）。両方のコンテナはネットワークと Pod IP を共有するため、同じポートは使えません。`ping_pong` はデフォルトで `8080`（`SRV_PORT`）と `9090`（メトリクス、`METRIC_PORT`）で待ち受けます。`beta` には別のポート（例：`8081` と `9091`）を指定してください。 |
+| 受け入れ基準        | - Pod `multi-pod`；<br/>- コンテナ `alpha`：イメージ `viktoruj/ping_pong:latest`、env `name=alpha`；<br/>- コンテナ `beta`：イメージ `viktoruj/ping_pong:alpine`、env `name=beta`、独自の `SRV_PORT` と `METRIC_PORT`（`alpha` と異なる）；<br/>- 両方のコンテナが `Ready`。 |
 ---
 |        **2**        | **sidecar コンテナでログを収集する**                          |
 | :-----------------: | :----------------------------------------------------------- |

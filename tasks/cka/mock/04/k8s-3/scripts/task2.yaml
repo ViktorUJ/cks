@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: golden-state
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: golden-app
+  namespace: golden-state
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: golden-app
+  template:
+    metadata:
+      labels:
+        app: golden-app
+    spec:
+      containers:
+      - name: golden-app
+        image: viktoruj/ping_pong:alpine
+        env:
+        - name: SERVER_NAME
+          value: golden-app

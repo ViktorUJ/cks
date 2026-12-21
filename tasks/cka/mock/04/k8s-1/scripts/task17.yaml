@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: rollout-ops
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pong-api-v2
+  namespace: rollout-ops
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: pong-api-v2
+  template:
+    metadata:
+      labels:
+        app: pong-api-v2
+    spec:
+      containers:
+      - name: pong-api
+        image: viktoruj/ping_pong:latest
+        env:
+        - name: SERVER_NAME
+          value: pong-api-v2
